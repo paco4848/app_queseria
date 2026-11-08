@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CuradoTrack - Dashboard Profesional</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .sidebar-item-active {
+            background-color: #78350f;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen">
+
+    <!-- PANTALLA 1: LOGIN -->
+    <div id="view-login" class="min-h-screen flex items-center justify-center bg-slate-950 p-4">
+        <div class="max-w-md w-full bg-slate-900 border border-amber-900/40 rounded-2xl p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                <span class="text-5xl">🧀</span>
+                <h1 class="text-3xl font-bold text-amber-500 mt-2">CuradoTrack</h1>
+                <p class="text-slate-400 text-sm mt-1">Gestión de Inventario y Ventas</p>
+            </div>
+            
+            <form id="login-form" onsubmit="return handleRealLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase mb-1">Usuario / Email</label>
+                    <input type="text" id="login-user" required value="admin" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:border-amber-500 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase mb-1">Contraseña</label>
+                    <input type="password" id="login-password" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:border-amber-500 transition" placeholder="Ingresa tu contraseña">
+                </div>
+                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-lg shadow-lg transition duration-200 mt-2">
+                    Ingresar al Panel
+                </button>
+            </form>
+            <p id="login-error" class="text-xs text-center text-rose-400 mt-4 hidden"></p>
+            <p class="text-xs text-center text-slate-500 mt-6">Sistema de auditoría y control de quesería v1.0</p>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2: DASHBOARD (PANEL PRINCIPAL) -->
+    <div id="view-dashboard" class="hidden min-h-screen flex flex-col md:flex-row">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-64 bg-slate-950 border-r border-slate-800 p-6 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center space-x-3 mb-8">
+                    <span class="text-3xl">🧀</span>
+                    <div>
+                        <h2 class="font-bold text-lg text-amber-500">CuradoTrack</h2>
+                        <span id="api-status-badge" class="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded-full inline-block">Conectando...</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2">
+                    <button onclick="navigate('stock')" id="nav-stock" class="w-full text-left px-4 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition flex items-center space-x-3">
+                        <span>📦</span> <span class="font-medium text-sm">Stock & Producción</span>
+                    </button>
+                    <button onclick="navigate('forms')" id="nav-forms" class="w-full text-left px-4 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition flex items-center space-x-3">
+                        <span>➕</span> <span class="font-medium text-sm">Registrar (POST)</span>
+                    </button>
+                    <button onclick="navigate('endpoints')" id="nav-endpoints" class="w-full text-left px-4 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition flex items-center space-x-3">
+                        <span>⚡</span> <span class="font-medium text-sm">Endpoints API</span>
+                    </button>
+                    <button onclick="navigate('profile')" id="nav-profile" class="w-full text-left px-4 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition flex items-center space-x-3">
+                        <span>👤</span> <span class="font-medium text-sm">Perfil de Usuario</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="pt-6 border-t border-slate-800">
+                <button onclick="handleLogout()" class="w-full bg-rose-950/60 hover:bg-rose-900 border border-rose-800/50 text-rose-300 text-xs font-semibold py-2.5 rounded-lg transition flex items-center justify-center space-x-2">
+                    <span>🚪</span> <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-6 md:p-8 overflow-y-auto">
+            
+            <!-- VISTA 1: STOCK & PRODUCCIÓN -->
+            <section id="sec-stock" class="space-y-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-amber-500">Stock & Producción en Cava</h1>
+                        <p class="text-slate-400 text-xs mt-1">Estado de los lotes y variedades registradas</p>
+                    </div>
+                    <button onclick="loadStockData()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-2 rounded-lg border border-slate-700 transition">
+                        🔄 Actualizar
+                    </button>
+                </div>
+
+                <!-- Métricas -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
+                        <span class="text-xs text-slate-400 uppercase font-semibold">Variedades Activas</span>
+                        <p id="metric-varieties" class="text-2xl font-bold text-amber-400 mt-1">-</p>
+                    </div>
+                    <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
+                        <span class="text-xs text-slate-400 uppercase font-semibold">Peso Total en Cava</span>
+                        <p id="metric-weight" class="text-2xl font-bold text-emerald-400 mt-1">0 kg</p>
+                    </div>
+                    <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
+                        <span class="text-xs text-slate-400 uppercase font-semibold">Lotes en Producción</span>
+                        <p id="metric-batches" class="text-2xl font-bold text-blue-400 mt-1">-</p>
+                    </div>
+                </div>
+
+                <!-- Tabla de Lotes -->
+                <div class="bg-slate-800/40 border border-slate-700/60 rounded-xl overflow-hidden">
+                    <div class="p-4 bg-slate-800/80 border-b border-slate-700/60">
+                        <h3 class="font-semibold text-sm text-slate-200">Lotes de Queso Registrados</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-900/60 text-slate-400 uppercase">
+                                <tr>
+                                    <th class="p-3">ID Lote</th>
+                                    <th class="p-3">Variedad / Queso</th>
+                                    <th class="p-3">Peso</th>
+                                    <th class="p-3">Unidades</th>
+                                    <th class="p-3">Leche Usada (L)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-batches" class="divide-y divide-slate-700/40 text-slate-300">
+                                <tr><td colspan="5" class="p-4 text-center text-slate-500">Cargando lotes...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA 2: FORMULARIOS POST -->
+            <section id="sec-forms" class="hidden space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-amber-500">Registrar Nuevos Datos (POST)</h1>
+                    <p class="text-slate-400 text-xs mt-1">Crea registros directamente en la base de datos a través del backend</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Form 1: Crear Variedad -->
+                    <div class="bg-slate-800/40 border border-slate-700/60 p-5 rounded-xl space-y-4">
+                        <h3 class="text-sm font-bold text-amber-400 border-b border-slate-700/60 pb-2">➕ Nueva Variedad de Queso</h3>
+                        <form onsubmit="createVariety(event)" class="space-y-3 text-xs">
+                            <div>
+                                <label class="block text-slate-300 mb-1">Nombre</label>
+                                <input type="text" id="post-var-name" required placeholder="Ej: Gouda" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 mb-1">Descripción</label>
+                                <input type="text" id="post-var-desc" placeholder="Ej: Queso semiduro holandés" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                            </div>
+                            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold py-2 rounded transition">Guardar Variedad</button>
+                        </form>
+                    </div>
+
+                    <!-- Form 2: Crear Lote (Con selector de nombre de queso) -->
+                    <div class="bg-slate-800/40 border border-slate-700/60 p-5 rounded-xl space-y-4">
+                        <h3 class="text-sm font-bold text-amber-400 border-b border-slate-700/60 pb-2">🧀 Nuevo Lote de Producción</h3>
+                        <form onsubmit="createBatch(event)" class="space-y-3 text-xs">
+                            <div>
+                                <label class="block text-slate-300 mb-1">Seleccionar Queso (Variedad)</label>
+                                <select id="post-batch-varid" required class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                    <option value="">Cargando variedades...</option>
+                                </select>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-slate-300 mb-1">Unidades (Piezas)</label>
+                                    <input type="number" id="post-batch-units" required value="30" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-300 mb-1">Peso Total (kg)</label>
+                                    <input type="number" step="0.01" id="post-batch-weight" required value="120.5" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 mb-1">Leche Usada (L)</label>
+                                <input type="number" step="0.1" id="post-batch-milk" required value="1000" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                            </div>
+                            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold py-2 rounded transition">Registrar Lote</button>
+                        </form>
+                    </div>
+
+                    <!-- Form 3: Crear Recibo Comercial -->
+                    <div class="bg-slate-800/40 border border-slate-700/60 p-5 rounded-xl space-y-4 md:col-span-2">
+                        <h3 class="text-sm font-bold text-amber-400 border-b border-slate-700/60 pb-2">🧾 Nuevo Recibo / Venta Comercial</h3>
+                        <form onsubmit="createReceipt(event)" class="space-y-4 text-xs">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-slate-300 mb-1">Nombre del Cliente</label>
+                                    <input type="text" id="post-rcpt-client" required placeholder="Ej: Lacteos del Sur S.A." class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-300 mb-1">Material / Queso Vendido</label>
+                                    <input type="text" id="post-rcpt-material" required placeholder="Ej: Sardo estacionado" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-300 mb-1">Tipo de Pago</label>
+                                    <select id="post-rcpt-paymenttype" onchange="toggleChequeFields(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100 font-medium">
+                                        <option value="efectivo">Efectivo</option>
+                                        <option value="transferencia">Transferencia</option>
+                                        <option value="cheque">Cheque (Requiere campos de cheque)</option>
+                                        <option value="cuenta corriente">Cuenta Corriente</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <label class="text-slate-300">Cantidad Vendida</label>
+                                        <select id="post-rcpt-qty-unit" class="bg-slate-950 text-amber-400 border border-slate-700 rounded text-[10px] px-1 py-0.5 font-medium">
+                                            <option value="kg">Kilogramos (kg)</option>
+                                            <option value="g">Gramos (g)</option>
+                                            <option value="u">Unidades (u)</option>
+                                        </select>
+                                    </div>
+                                    <input type="number" step="0.01" id="post-rcpt-qty" required value="50" oninput="calculateTotalReceipt()" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-300 mb-1">Precio Unitario ($)</label>
+                                    <input type="number" step="0.1" id="post-rcpt-unitprice" required value="5500" oninput="calculateTotalReceipt()" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-300 mb-1">Precio Total Calculado ($)</label>
+                                    <input type="number" step="0.1" id="post-rcpt-total" readonly value="275000" class="w-full bg-slate-950 border border-slate-800 text-emerald-400 font-bold rounded px-3 py-2">
+                                </div>
+                            </div>
+
+                            <!-- Campos condicionales para Cheque -->
+                            <div id="cheque-fields-container" class="hidden bg-slate-900/80 p-4 border border-amber-900/40 rounded-lg space-y-3">
+                                <h4 class="text-xs font-bold text-amber-500 uppercase">📌 Datos Obligatorios del Cheque</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-slate-300 mb-1">Número de Cheque</label>
+                                        <input type="text" id="post-rcpt-chqnum" placeholder="Ej: CHQ-004928" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-300 mb-1">Banco Emisor</label>
+                                        <input type="text" id="post-rcpt-chqbank" placeholder="Ej: Banco Macro" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-300 mb-1">Fecha de Emisión</label>
+                                        <input type="date" id="post-rcpt-chqissuedate" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-300 mb-1">Fecha de Cobro / Pago</label>
+                                        <input type="date" id="post-rcpt-chqpaydate" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-slate-100">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded transition shadow-lg">
+                                Emitir y Registrar Recibo Comercial
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA 3: ENDPOINTS API -->
+            <section id="sec-endpoints" class="hidden space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-amber-500">Probador de Endpoints</h1>
+                    <p class="text-slate-400 text-xs mt-1">Ejecuta consultas en tiempo real a la API de FastAPI</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="space-y-3">
+                        <div class="bg-slate-800/40 border border-slate-700/60 p-4 rounded-xl space-y-3">
+                            <h3 class="text-xs font-bold text-slate-400 uppercase">Catálogo de Quesos</h3>
+                            <button onclick="testEndpoint('/cheeses/varieties/')" class="w-full flex justify-between items-center bg-slate-800 hover:bg-slate-700 p-3 rounded-lg border border-slate-700 text-xs transition">
+                                <span class="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded font-mono font-bold">GET</span>
+                                <span class="font-mono text-slate-300">/cheeses/varieties/</span>
+                                <span class="text-slate-400">Probar ➔</span>
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-800/40 border border-slate-700/60 p-4 rounded-xl space-y-3">
+                            <h3 class="text-xs font-bold text-slate-400 uppercase">Lotes y Producción</h3>
+                            <button onclick="testEndpoint('/batches/')" class="w-full flex justify-between items-center bg-slate-800 hover:bg-slate-700 p-3 rounded-lg border border-slate-700 text-xs transition">
+                                <span class="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded font-mono font-bold">GET</span>
+                                <span class="font-mono text-slate-300">/batches/</span>
+                                <span class="text-slate-400">Probar ➔</span>
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-800/40 border border-slate-700/60 p-4 rounded-xl space-y-3">
+                            <h3 class="text-xs font-bold text-slate-400 uppercase">Ventas y Recibos</h3>
+                            <button onclick="testEndpoint('/receipts/')" class="w-full flex justify-between items-center bg-slate-800 hover:bg-slate-700 p-3 rounded-lg border border-slate-700 text-xs transition">
+                                <span class="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded font-mono font-bold">GET</span>
+                                <span class="font-mono text-slate-300">/receipts/</span>
+                                <span class="text-slate-400">Probar ➔</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visualizador de Respuesta JSON -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col h-[400px]">
+                        <div class="flex justify-between items-center pb-3 border-b border-slate-800 mb-3">
+                            <span class="text-xs font-mono text-slate-400" id="json-endpoint-name">Selecciona un endpoint...</span>
+                            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono" id="json-status">STATUS: -</span>
+                        </div>
+                        <pre id="json-viewer" class="flex-1 font-mono text-xs text-emerald-400 overflow-auto bg-slate-900/50 p-3 rounded-lg">Clica en "Probar ➔" sobre cualquiera de los endpoints para ver el JSON recibido en tiempo real.</pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA 4: PERFIL DE USUARIO -->
+            <section id="sec-profile" class="hidden space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-amber-500">Perfil de Usuario</h1>
+                    <p class="text-slate-400 text-xs mt-1">Datos de la sesión activa en el sistema</p>
+                </div>
+
+                <div class="max-w-xl bg-slate-800/40 border border-slate-700/60 p-6 rounded-xl space-y-4">
+                    <div class="flex items-center space-x-4 pb-4 border-b border-slate-700/60">
+                        <div class="w-16 h-16 bg-amber-600/20 text-amber-500 rounded-full flex items-center justify-center text-2xl font-bold border border-amber-500/40">
+                            👤
+                        </div>
+                        <div>
+                            <h3 id="profile-name" class="font-bold text-lg text-slate-100">Cargando...</h3>
+                            <span class="text-xs bg-amber-950 text-amber-400 border border-amber-800 px-2 py-0.5 rounded-full">Administrador / Auditor</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 text-xs">
+                        <div>
+                            <span class="text-slate-400 block mb-1">Estado de Cuenta</span>
+                            <span class="text-emerald-400 font-semibold">● Activa</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block mb-1">Backend API Host</span>
+                            <span class="font-mono text-slate-300">http://127.0.0.1:8000</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT PRINCIPAL -->
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+        let currentUser = null;
+        let varietiesCache = [];
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem("access_token");
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': token ? `Bearer ${token}` : ''
+            };
+        }
+
+        // 1. Manejo de Inicio de Sesión REAL con Validación en FastAPI
+        async function handleRealLogin(event) {
+            event.preventDefault();
+            
+            const usernameVal = document.getElementById("login-user").value;
+            const passwordVal = document.getElementById("login-password").value;
+            const errorLabel = document.getElementById("login-error");
+            
+            errorLabel.classList.add("hidden");
+
+            try {
+                const formData = new URLSearchParams();
+                formData.append('username', usernameVal);
+                formData.append('password', passwordVal);
+
+                const res = await fetch(`${API_URL}/token`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem("access_token", data.access_token);
+                    currentUser = { username: usernameVal };
+
+                    document.getElementById("view-login").classList.add("hidden");
+                    document.getElementById("view-dashboard").classList.remove("hidden");
+                    
+                    navigate('stock');
+                    checkApiConnection();
+                } else {
+                    const errData = await res.json().catch(() => ({}));
+                    errorLabel.textContent = `❌ ${errData.detail || 'Usuario o contraseña incorrectos.'}`;
+                    errorLabel.classList.remove("hidden");
+                }
+            } catch (err) {
+                errorLabel.textContent = "❌ Error de conexión con el servidor FastAPI.";
+                errorLabel.classList.remove("hidden");
+            }
+
+            return false;
+        }
+
+        // 2. Manejo de Cierre de Sesión
+        window.handleLogout = function() {
+            currentUser = null;
+            localStorage.removeItem("access_token");
+            document.getElementById("view-dashboard").classList.add("hidden");
+            document.getElementById("view-login").classList.remove("hidden");
+            document.getElementById("login-password").value = "";
+        };
+
+        // 3. Navegación entre Vistas
+        window.navigate = function(viewName) {
+            ['stock', 'forms', 'endpoints', 'profile'].forEach(v => {
+                document.getElementById(`sec-${v}`).classList.add('hidden');
+                document.getElementById(`nav-${v}`).classList.remove('sidebar-item-active');
+            });
+
+            document.getElementById(`sec-${viewName}`).classList.remove('hidden');
+            document.getElementById(`nav-${viewName}`).classList.add('sidebar-item-active');
+
+            if (viewName === 'stock') loadStockData();
+            if (viewName === 'forms') loadVarietiesDropdowns();
+            if (viewName === 'profile') loadProfileData();
+        };
+
+        // 4. Verificación de Conexión a FastAPI
+        async function checkApiConnection() {
+            const badge = document.getElementById("api-status-badge");
+            try {
+                const res = await fetch(`${API_URL}/`);
+                if (res.ok) {
+                    badge.textContent = "● API Online";
+                    badge.className = "text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded-full inline-block";
+                }
+            } catch (err) {
+                badge.textContent = "● API Offline";
+                badge.className = "text-[10px] bg-rose-950 text-rose-400 border border-rose-800 px-2 py-0.5 rounded-full inline-block";
+            }
+        }
+
+        function formatWeightDisplay(weightInKg) {
+            if (!weightInKg || weightInKg <= 0) return '0 kg';
+            if (weightInKg < 1) {
+                const grams = Math.round(weightInKg * 1000);
+                return `${grams} g`;
+            }
+            return `${weightInKg} kg`;
+        }
+
+        // 5. Caché de Variedades para asociar nombres
+        async function loadVarietiesCache() {
+            try {
+                const res = await fetch(`${API_URL}/cheeses/varieties/`, { headers: getAuthHeaders() });
+                if (res.ok) {
+                    varietiesCache = await res.json();
+                }
+            } catch (err) {
+                console.error("Error cargando variedades:", err);
+                varietiesCache = [];
+            }
+        }
+
+        async function loadVarietiesDropdowns() {
+            await loadVarietiesCache();
+            const select = document.getElementById("post-batch-varid");
+            if (select) {
+                select.innerHTML = varietiesCache.length ? varietiesCache.map(v => `
+                    <option value="${v.id}">🧀 ${v.name} (ID: ${v.id})</option>
+                `).join('') : `<option value="">No hay variedades registradas</option>`;
+            }
+        }
+
+        // 6. Cargar Stock (Ahora cruzando el ID con el nombre real del queso)
+        async function loadStockData() {
+            await loadVarietiesCache();
+            document.getElementById("metric-varieties").textContent = varietiesCache.length;
+
+            try {
+                const resBatches = await fetch(`${API_URL}/batches/`, { headers: getAuthHeaders() });
+                const batches = await resBatches.json();
+                
+                if (Array.isArray(batches)) {
+                    document.getElementById("metric-batches").textContent = batches.length;
+                    const totalWeight = batches.reduce((sum, b) => sum + (b.total_weight_kg || 0), 0);
+                    document.getElementById("metric-weight").textContent = formatWeightDisplay(totalWeight);
+
+                    const tbody = document.getElementById("tbl-batches");
+                    if (batches.length > 0) {
+                        tbody.innerHTML = batches.map(b => {
+                            // Buscar el nombre de la variedad según el ID del lote
+                            const variedad = varietiesCache.find(v => v.id === b.variety_id);
+                            const nombreQueso = variedad ? variedad.name : `Variedad #${b.variety_id}`;
+
+                            return `
+                                <tr class="hover:bg-slate-800/40">
+                                    <td class="p-3 font-mono">#${b.id}</td>
+                                    <td class="p-3 font-semibold text-amber-400">🧀 ${nombreQueso}</td>
+                                    <td class="p-3 font-semibold text-emerald-400">${formatWeightDisplay(b.total_weight_kg)}</td>
+                                    <td class="p-3">${b.quantity_units} u.</td>
+                                    <td class="p-3 text-slate-400">${b.milk_liters_used} L</td>
+                                </tr>
+                            `;
+                        }).join('');
+                    } else {
+                        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500">No hay lotes registrados en la base de datos.</td></tr>`;
+                    }
+                }
+            } catch (err) {
+                console.error("Error cargando stock:", err);
+            }
+        }
+
+        // 7. Crear Variedad
+        window.createVariety = async function(event) {
+            event.preventDefault();
+            const name = document.getElementById("post-var-name").value;
+            const description = document.getElementById("post-var-desc").value;
+
+            try {
+                const res = await fetch(`${API_URL}/cheeses/varieties/`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ name, description })
+                });
+
+                if (res.ok) {
+                    alert("✅ Variedad creada con éxito!");
+                    document.getElementById("post-var-name").value = "";
+                    document.getElementById("post-var-desc").value = "";
+                    navigate('stock');
+                } else {
+                    const errData = await res.json();
+                    alert(`❌ Error al crear: ${JSON.stringify(errData)}`);
+                }
+            } catch (err) {
+                alert(`❌ Error de conexión: ${err.message}`);
+            }
+        };
+
+        // 8. Crear Lote
+        window.createBatch = async function(event) {
+            event.preventDefault();
+            const variety_id = parseInt(document.getElementById("post-batch-varid").value);
+            const total_weight_kg = parseFloat(document.getElementById("post-batch-weight").value);
+            const milk_liters_used = parseFloat(document.getElementById("post-batch-milk").value);
+            const quantity_units = parseInt(document.getElementById("post-batch-units").value);
+
+            try {
+                const res = await fetch(`${API_URL}/batches/`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ variety_id, total_weight_kg, milk_liters_used, quantity_units })
+                });
+
+                if (res.ok) {
+                    alert("✅ Lote registrado con éxito!");
+                    navigate('stock');
+                } else {
+                    const errData = await res.json();
+                    alert(`❌ Error al crear lote: ${JSON.stringify(errData)}`);
+                }
+            } catch (err) {
+                alert(`❌ Error de conexión: ${err.message}`);
+            }
+        };
+
+        // 9. Recibos / Ventas con soporte de Gramos
+        window.calculateTotalReceipt = function() {
+            const qty = parseFloat(document.getElementById("post-rcpt-qty").value) || 0;
+            const unitPrice = parseFloat(document.getElementById("post-rcpt-unitprice").value) || 0;
+            document.getElementById("post-rcpt-total").value = (qty * unitPrice).toFixed(2);
+        };
+
+        window.toggleChequeFields = function(paymentType) {
+            const chequeContainer = document.getElementById("cheque-fields-container");
+            if (paymentType === "cheque") {
+                chequeContainer.classList.remove("hidden");
+            } else {
+                chequeContainer.classList.add("hidden");
+            }
+        };
+
+        window.createReceipt = async function(event) {
+            event.preventDefault();
+            
+            const client_name = document.getElementById("post-rcpt-client").value;
+            const sold_material = document.getElementById("post-rcpt-material").value;
+            const payment_type = document.getElementById("post-rcpt-paymenttype").value;
+            
+            let rawQty = parseFloat(document.getElementById("post-rcpt-qty").value);
+            const qtyUnit = document.getElementById("post-rcpt-qty-unit").value;
+
+            const quantity_sold = qtyUnit === "g" ? rawQty / 1000 : rawQty;
+            
+            const unit_price = parseFloat(document.getElementById("post-rcpt-unitprice").value);
+            const total_price = parseFloat(document.getElementById("post-rcpt-total").value);
+
+            const payload = {
+                client_name,
+                sold_material,
+                payment_type,
+                quantity_sold,
+                unit_price,
+                total_price
+            };
+
+            if (payment_type === "cheque") {
+                payload.cheque_number = document.getElementById("post-rcpt-chqnum").value;
+                payload.cheque_bank = document.getElementById("post-rcpt-chqbank").value;
+                
+                const issueDate = document.getElementById("post-rcpt-chqissuedate").value;
+                const payDate = document.getElementById("post-rcpt-chqpaydate").value;
+
+                if (issueDate) payload.cheque_issue_date = new Date(issueDate).toISOString();
+                if (payDate) payload.cheque_payment_date = new Date(payDate).toISOString();
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/receipts/`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    alert("✅ Recibo emitido y guardado con éxito!");
+                    navigate('endpoints');
+                    testEndpoint('/receipts/');
+                } else {
+                    const errData = await res.json();
+                    alert(`❌ Error de validación: ${JSON.stringify(errData.detail || errData)}`);
+                }
+            } catch (err) {
+                alert(`❌ Error de conexión: ${err.message}`);
+            }
+        };
+
+        // 10. Probar Endpoints GET
+        window.testEndpoint = async function(endpointPath) {
+            const viewer = document.getElementById("json-viewer");
+            const epLabel = document.getElementById("json-endpoint-name");
+            const statusLabel = document.getElementById("json-status");
+
+            epLabel.textContent = `GET ${endpointPath}`;
+            viewer.textContent = "Cargando respuesta...";
+            statusLabel.textContent = "STATUS: ...";
+
+            try {
+                const res = await fetch(`${API_URL}${endpointPath}`, {
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                
+                statusLabel.textContent = `STATUS: ${res.status} OK`;
+                statusLabel.className = "text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded font-mono";
+                viewer.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                statusLabel.textContent = "STATUS: ERROR";
+                statusLabel.className = "text-[10px] bg-rose-950 text-rose-400 border border-rose-800 px-2 py-0.5 rounded font-mono";
+                viewer.textContent = `// Error de conexión al endpoint:\n${err.message}`;
+            }
+        };
+
+        // 11. Perfil
+        function loadProfileData() {
+            if (currentUser) {
+                document.getElementById("profile-name").textContent = currentUser.username;
+            }
+        }
+    </script>
+</body>
+</html>
