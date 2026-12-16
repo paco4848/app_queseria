@@ -3,675 +3,1588 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CuradoTrack - Dashboard Profesional</title>
-    <!-- Tailwind CSS (CDN) -->
+    <title>CuradoTrack | Gestión de Quesería</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        .sidebar-item-active {
-            background-color: #78350f;
-            color: #ffffff;
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+            }
         }
     </style>
 </head>
-<body class="bg-slate-900 text-slate-100 font-sans min-h-screen">
+<body class="bg-slate-100 text-slate-800 font-sans">
 
-    <!-- PANTALLA 1: LOGIN -->
-    <div id="view-login" class="min-h-screen flex items-center justify-center bg-slate-950 p-4">
-        <div class="max-w-md w-full bg-slate-900 border border-amber-900/40 rounded-2xl p-8 shadow-2xl">
-            <div class="text-center mb-8">
-                <span class="text-5xl">🧀</span>
-                <h1 class="text-3xl font-bold text-amber-500 mt-2">CuradoTrack</h1>
-                <p class="text-slate-400 text-sm mt-1">Gestión de Inventario y Ventas</p>
+    <!-- PANTALLA DE LOGIN -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-lg max-w-md w-full border border-slate-200">
+            <div class="text-center mb-6">
+                <span class="text-4xl">🧀</span>
+                <h1 class="text-2xl font-bold text-slate-900 mt-2">CuradoTrack</h1>
+                <p class="text-sm text-slate-500">Sistema de Gestión de Cava y Ventas</p>
             </div>
-            
-            <form id="login-form" onsubmit="return handleRealLogin(event)" class="space-y-4">
+            <form id="loginForm" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase mb-1">Usuario / Email</label>
-                    <input type="text" id="login-user" required value="admin" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:border-amber-500 transition">
+                    <label class="block text-sm font-medium text-slate-700">Usuario</label>
+                    <input type="text" id="loginUsername" value="admin" required
+                        class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-amber-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase mb-1">Contraseña</label>
-                    <input type="password" id="login-password" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:border-amber-500 transition" placeholder="Ingresa tu contraseña">
+                    <label class="block text-sm font-medium text-slate-700">Contraseña</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••"
+                        class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-amber-500 focus:outline-none">
                 </div>
-                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-lg shadow-lg transition duration-200 mt-2">
-                    Ingresar al Panel
+                <p id="loginError" class="text-sm text-red-600 hidden"></p>
+                <button type="submit"
+                    class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg transition">
+                    Iniciar Sesión
                 </button>
             </form>
-            <p id="login-error" class="text-xs text-center text-rose-400 mt-4 hidden"></p>
-            <p class="text-xs text-center text-slate-500 mt-6">Sistema de auditoría y control de quesería v1.0</p>
         </div>
     </div>
 
-    <!-- PANTALLA 2: DASHBOARD (PANEL PRINCIPAL) -->
-    <div id="view-dashboard" class="hidden min-h-screen flex flex-col md:flex-row">
+    <!-- DASHBOARD PRINCIPAL -->
+    <div id="appScreen" class="hidden min-h-screen flex flex-col md:flex-row">
         
-        <!-- Sidebar Navigation -->
-        <aside class="w-full md:w-64 bg-slate-950 border-r border-slate-800 p-6 flex flex-col justify-between">
+        <!-- BARRA LATERAL -->
+        <aside class="w-full md:w-64 bg-slate-900 text-white flex flex-col justify-between p-5">
             <div>
-                <div class="flex items-center space-x-3 mb-8">
+                <div class="flex items-center gap-3 pb-6 border-b border-slate-800">
                     <span class="text-3xl">🧀</span>
                     <div>
-                        <h2 class="font-bold text-lg text-amber-500">CuradoTrack</h2>
-                        <span id="api-status-badge" class="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded-full inline-block">Conectando...</span>
+                        <h2 class="font-bold text-lg tracking-wide">CuradoTrack</h2>
+                        <span class="text-xs text-amber-400">Panel de Control</span>
                     </div>
                 </div>
-
-                <nav class="space-y-2">
-                    <button onclick="navigate('stock')" id="nav-stock" class="w-full text-left px-4 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition flex items-center space-x-3">
-                        <span>📦</span> <span class="font-medium text-sm">Stock & Producción</span>
+                <nav class="mt-6 space-y-2">
+                    <button data-tab="stock" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg bg-amber-600 text-white font-medium transition">
+                        📦 Stock & Producción
                     </button>
-                    <button onclick="navigate('forms')" id="nav-forms" class="w-full text-left px-4 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition flex items-center space-x-3">
-                        <span>➕</span> <span class="font-medium text-sm">Registrar (POST)</span>
+                    <button data-tab="receipts" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 font-medium transition">
+                        🧾 Recibos de Venta
                     </button>
-                    <button onclick="navigate('endpoints')" id="nav-endpoints" class="w-full text-left px-4 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition flex items-center space-x-3">
-                        <span>⚡</span> <span class="font-medium text-sm">Endpoints API</span>
+                    <button data-tab="cc" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 font-medium transition">
+                        💳 Cuentas Corrientes
                     </button>
-                    <button onclick="navigate('profile')" id="nav-profile" class="w-full text-left px-4 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition flex items-center space-x-3">
-                        <span>👤</span> <span class="font-medium text-sm">Perfil de Usuario</span>
+                    <button data-tab="register" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 font-medium transition">
+                        ➕ Nuevo Registro
                     </button>
                 </nav>
             </div>
-
-            <div class="pt-6 border-t border-slate-800">
-                <button onclick="handleLogout()" class="w-full bg-rose-950/60 hover:bg-rose-900 border border-rose-800/50 text-rose-300 text-xs font-semibold py-2.5 rounded-lg transition flex items-center justify-center space-x-2">
-                    <span>🚪</span> <span>Cerrar Sesión</span>
+            <div class="pt-6 border-t border-slate-800 space-y-3">
+                <div class="flex items-center gap-3 text-sm">
+                    <div id="userAvatarInitial" class="w-8 h-8 rounded-full bg-amber-600 flex items-center justify-center font-bold uppercase"></div>
+                    <div>
+                        <p id="currentUserName" class="font-medium text-white leading-tight"></p>
+                        <span class="text-xs text-slate-400">Sesión Activa</span>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="w-full bg-slate-800 hover:bg-red-600/90 text-slate-300 hover:text-white py-2 rounded-lg text-sm font-medium transition">
+                    Cerrar Sesión
                 </button>
             </div>
         </aside>
 
-        <!-- Main Content Area -->
+        <!-- CONTENIDO PRINCIPAL -->
         <main class="flex-1 p-6 md:p-8 overflow-y-auto">
-            
-            <!-- VISTA 1: STOCK & PRODUCCIÓN -->
-            <section id="sec-stock" class="space-y-6">
-                <div class="flex justify-between items-center">
+
+            <!-- PESTAÑA 1: STOCK & PRODUCCIÓN -->
+            <section id="tab-stock" class="tab-content space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h1 class="text-2xl font-bold text-amber-500">Stock & Producción en Cava</h1>
-                        <p class="text-slate-400 text-xs mt-1">Estado de los lotes y variedades registradas</p>
+                        <h2 class="text-2xl font-bold text-slate-900">Stock & Producción en Cava</h2>
+                        <p class="text-sm text-slate-500">Resumen general y peso total de quesos disponibles en inventario.</p>
                     </div>
-                    <button onclick="loadStockData()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-2 rounded-lg border border-slate-700 transition">
-                        🔄 Actualizar
-                    </button>
-                </div>
-
-                <!-- Métricas -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
-                        <span class="text-xs text-slate-400 uppercase font-semibold">Variedades Activas</span>
-                        <p id="metric-varieties" class="text-2xl font-bold text-amber-400 mt-1">-</p>
-                    </div>
-                    <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
-                        <span class="text-xs text-slate-400 uppercase font-semibold">Peso Total en Cava</span>
-                        <p id="metric-weight" class="text-2xl font-bold text-emerald-400 mt-1">0 kg</p>
-                    </div>
-                    <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
-                        <span class="text-xs text-slate-400 uppercase font-semibold">Lotes en Producción</span>
-                        <p id="metric-batches" class="text-2xl font-bold text-blue-400 mt-1">-</p>
+                    <!-- FILTRAR LOTES POR RANGO DE FECHAS -->
+                    <div class="flex flex-wrap items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-600">📅 Rango de elaboración:</span>
+                        <input type="date" id="filterBatchStartDate" class="text-sm border border-slate-300 rounded-lg px-2.5 py-1 focus:border-amber-500 focus:outline-none" title="Fecha desde">
+                        <span class="text-xs text-slate-500">hasta</span>
+                        <input type="date" id="filterBatchEndDate" class="text-sm border border-slate-300 rounded-lg px-2.5 py-1 focus:border-amber-500 focus:outline-none" title="Fecha hasta">
+                        <button id="clearBatchDateBtn" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium hidden">
+                            Limpiar
+                        </button>
                     </div>
                 </div>
 
-                <!-- Tabla de Lotes -->
-                <div class="bg-slate-800/40 border border-slate-700/60 rounded-xl overflow-hidden">
-                    <div class="p-4 bg-slate-800/80 border-b border-slate-700/60">
-                        <h3 class="font-semibold text-sm text-slate-200">Lotes de Queso Registrados</h3>
+                <!-- TARJETA DE RESUMEN DE PESO TOTAL EN STOCK -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold uppercase text-slate-400 tracking-wider">Peso Total de Quesos en Stock</p>
+                            <h3 id="totalCavaWeightDisplay" class="text-3xl font-extrabold text-amber-700 mt-1">0.00 kg</h3>
+                        </div>
+                        <span class="text-4xl bg-amber-50 p-3 rounded-2xl">🧀</span>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-900/60 text-slate-400 uppercase">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold uppercase text-slate-400 tracking-wider">Variedades Registradas</p>
+                            <h3 id="totalVarietiesDisplay" class="text-3xl font-extrabold text-slate-900 mt-1">0</h3>
+                        </div>
+                        <span class="text-4xl bg-slate-50 p-3 rounded-2xl">📋</span>
+                    </div>
+                </div>
+
+                <!-- RESULTADOS DE BÚSQUEDA DE LOTES POR FECHA -->
+                <div id="filteredBatchesBox" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-amber-900">🔍 Lotes en el rango de fechas seleccionado</h3>
+                        <span id="filteredBatchesCount" class="text-xs font-semibold bg-amber-200 text-amber-900 px-2.5 py-1 rounded-full"></span>
+                    </div>
+                    <div class="overflow-x-auto bg-white rounded-xl border border-amber-200">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-amber-100/70 text-amber-950 font-semibold">
                                 <tr>
-                                    <th class="p-3">ID Lote</th>
-                                    <th class="p-3">Variedad / Queso</th>
-                                    <th class="p-3">Peso</th>
+                                    <th class="p-3">Lote ID</th>
+                                    <th class="p-3">Variedad</th>
+                                    <th class="p-3">Peso (kg)</th>
                                     <th class="p-3">Unidades</th>
-                                    <th class="p-3">Leche Usada (L)</th>
+                                    <th class="p-3">Leche (L)</th>
+                                    <th class="p-3">Elaboración</th>
                                 </tr>
                             </thead>
-                            <tbody id="tbl-batches" class="divide-y divide-slate-700/40 text-slate-300">
-                                <tr><td colspan="5" class="p-4 text-center text-slate-500">Cargando lotes...</td></tr>
-                            </tbody>
+                            <tbody id="filteredBatchesTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TABLA DE STOCK CONSOLIDADO POR VARIEDAD -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
+                            <tr>
+                                <th class="p-4">Variedad</th>
+                                <th class="p-4">Descripción</th>
+                                <th class="p-4 text-right">Precio / Kg</th>
+                                <th class="p-4 text-right">Stock Total (kg)</th>
+                                <th class="p-4 text-right">Unidades</th>
+                                <th class="p-4 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="varietiesTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 2: RECIBOS DE VENTA -->
+            <section id="tab-receipts" class="tab-content hidden space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Recibos de Venta Emitidos</h2>
+                        <p class="text-sm text-slate-500">Historial, impresión de comprobantes y control de cuenta corriente.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="irAPestanaCC()"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                            💳 Pagar Cuenta Corriente
+                        </button>
+                        <div class="flex flex-wrap items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                            <label for="searchReceiptClient" class="text-xs font-semibold text-slate-600">🔍 Buscar cliente:</label>
+                            <input type="text" id="searchReceiptClient" placeholder="Ej: Distribuidora..."
+                                class="text-sm border border-slate-300 rounded-lg px-3 py-1 w-48 focus:border-amber-500 focus:outline-none">
+                            <button id="clearReceiptSearchBtn" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium hidden">
+                                Ver todos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INDICADOR DE CUENTA CORRIENTE (APARECE AL BUSCAR UN CLIENTE) -->
+                <div id="clientDebtCard" class="hidden bg-red-50 border border-red-200 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-bold uppercase text-red-600">Saldo Pendiente / Cuenta Corriente</p>
+                        <h3 id="clientDebtAmount" class="text-2xl font-extrabold text-red-700 mt-0.5">$ 0.00 ARS</h3>
+                        <p id="clientDebtName" class="text-xs text-red-500 mt-0.5"></p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="button" id="paySearchedClientBtn"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">
+                            💳 Cobrar a este cliente
+                        </button>
+                        <span class="text-3xl">⚠️</span>
+                    </div>
+                </div>
+
+                <!-- TABLA DE RECIBOS -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
+                            <tr>
+                                <th class="p-4">ID</th>
+                                <th class="p-4">Cliente</th>
+                                <th class="p-4">Detalle de Mercadería</th>
+                                <th class="p-4">Pago</th>
+                                <th class="p-4 text-right">Cantidad (kg)</th>
+                                <th class="p-4 text-right">Total (ARS)</th>
+                                <th class="p-4 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="receiptsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- PESTAÑA NUEVA: CUENTAS CORRIENTES Y COBROS -->
+            <section id="tab-cc" class="tab-content hidden space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Cuentas Corrientes Pendientes</h2>
+                        <p class="text-sm text-slate-500">Consulta clientes con saldo en cuenta corriente, busca deudores y registra pagos.</p>
+                    </div>
+                    <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                        <span class="text-xs font-bold uppercase text-slate-400">Deuda Total a Cobrar:</span>
+                        <span id="totalCCGlobalDisplay" class="text-lg font-extrabold text-red-600">$ 0.00 ARS</span>
+                    </div>
+                </div>
+
+                <!-- PANEL DE BÚSQUEDA Y REGISTRO DE PAGO DE CUENTA CORRIENTE -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <h3 class="font-bold text-lg text-slate-800">Registrar Pago de Cuenta Corriente</h3>
+                    <form id="formPagoCCDirecto" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <div class="md:col-span-4">
+                            <label for="ccSelectCliente" class="block text-xs font-semibold text-slate-600 mb-1">Cliente con deuda</label>
+                            <select id="ccSelectCliente" required
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-emerald-500 focus:outline-none">
+                                <option value="">-- Selecciona un cliente --</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Saldo Actual ($)</label>
+                            <input type="text" id="ccSaldoActualReadonly" readonly value="$ 0.00"
+                                class="w-full rounded-lg border border-slate-200 bg-red-50 text-red-700 font-bold px-3 py-2 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="ccMontoPagado" class="block text-xs font-semibold text-slate-600 mb-1">Plata Pagada ($)</label>
+                            <input type="number" id="ccMontoPagado" step="0.01" min="0.01" required placeholder="0.00"
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="ccMetodoPago" class="block text-xs font-semibold text-slate-600 mb-1">Método que usó</label>
+                            <select id="ccMetodoPago"
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-emerald-500 focus:outline-none">
+                                <option value="efectivo">Efectivo</option>
+                                <option value="transferencia">Transferencia</option>
+                                <option value="cheque">Cheque</option>
+                                <option value="tarjeta">Tarjeta / Otro</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <button type="submit"
+                                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded-lg text-sm transition">
+                                ✅ Registrar Pago
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- LISTADO DE CLIENTES CON PLATA EN CUENTA CORRIENTE -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50">
+                        <h3 class="font-bold text-slate-800">Clientes con Saldo en Cuenta Corriente</h3>
+                        <div class="flex items-center gap-2">
+                            <label for="searchCCClientInput" class="text-xs font-semibold text-slate-600">🔍 Buscar deudor:</label>
+                            <input type="text" id="searchCCClientInput" placeholder="Nombre del cliente..."
+                                class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 w-56 bg-white focus:border-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
+                                <tr>
+                                    <th class="p-4">Cliente</th>
+                                    <th class="p-4 text-center">Comprobantes Impagos</th>
+                                    <th class="p-4 text-right">Saldo Deudor (ARS)</th>
+                                    <th class="p-4 text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ccDebtorsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- VISTA 2: FORMULARIOS POST -->
-            <section id="sec-forms" class="hidden space-y-6">
-                <div>
-                    <h1 class="text-2xl font-bold text-amber-500">Registrar Nuevos Datos (POST)</h1>
-                    <p class="text-slate-400 text-xs mt-1">Crea registros directamente en la base de datos a través del backend</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Form 1: Crear Variedad -->
-                    <div class="bg-slate-800/40 border border-slate-700/60 p-5 rounded-xl space-y-4">
-                        <h3 class="text-sm font-bold text-amber-400 border-b border-slate-700/60 pb-2">➕ Nueva Variedad de Queso</h3>
-                        <form onsubmit="createVariety(event)" class="space-y-3 text-xs">
-                            <div>
-                                <label class="block text-slate-300 mb-1">Nombre</label>
-                                <input type="text" id="post-var-name" required placeholder="Ej: Gouda" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                            </div>
-                            <div>
-                                <label class="block text-slate-300 mb-1">Descripción</label>
-                                <input type="text" id="post-var-desc" placeholder="Ej: Queso semiduro holandés" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                            </div>
-                            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold py-2 rounded transition">Guardar Variedad</button>
-                        </form>
-                    </div>
-
-                    <!-- Form 2: Crear Lote (Con selector de nombre de queso) -->
-                    <div class="bg-slate-800/40 border border-slate-700/60 p-5 rounded-xl space-y-4">
-                        <h3 class="text-sm font-bold text-amber-400 border-b border-slate-700/60 pb-2">🧀 Nuevo Lote de Producción</h3>
-                        <form onsubmit="createBatch(event)" class="space-y-3 text-xs">
-                            <div>
-                                <label class="block text-slate-300 mb-1">Seleccionar Queso (Variedad)</label>
-                                <select id="post-batch-varid" required class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                    <option value="">Cargando variedades...</option>
-                                </select>
-                            </div>
-                            
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-slate-300 mb-1">Unidades (Piezas)</label>
-                                    <input type="number" id="post-batch-units" required value="30" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                </div>
-                                <div>
-                                    <label class="block text-slate-300 mb-1">Peso Total (kg)</label>
-                                    <input type="number" step="0.01" id="post-batch-weight" required value="120.5" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-slate-300 mb-1">Leche Usada (L)</label>
-                                <input type="number" step="0.1" id="post-batch-milk" required value="1000" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                            </div>
-                            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold py-2 rounded transition">Registrar Lote</button>
-                        </form>
-                    </div>
-
-                    <!-- Form 3: Crear Recibo Comercial -->
-                    <div class="bg-slate-800/40 border border-slate-700/60 p-5 rounded-xl space-y-4 md:col-span-2">
-                        <h3 class="text-sm font-bold text-amber-400 border-b border-slate-700/60 pb-2">🧾 Nuevo Recibo / Venta Comercial</h3>
-                        <form onsubmit="createReceipt(event)" class="space-y-4 text-xs">
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <div>
-                                    <label class="block text-slate-300 mb-1">Nombre del Cliente</label>
-                                    <input type="text" id="post-rcpt-client" required placeholder="Ej: Lacteos del Sur S.A." class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                </div>
-                                <div>
-                                    <label class="block text-slate-300 mb-1">Material / Queso Vendido</label>
-                                    <input type="text" id="post-rcpt-material" required placeholder="Ej: Sardo estacionado" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                </div>
-                                <div>
-                                    <label class="block text-slate-300 mb-1">Tipo de Pago</label>
-                                    <select id="post-rcpt-paymenttype" onchange="toggleChequeFields(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100 font-medium">
-                                        <option value="efectivo">Efectivo</option>
-                                        <option value="transferencia">Transferencia</option>
-                                        <option value="cheque">Cheque (Requiere campos de cheque)</option>
-                                        <option value="cuenta corriente">Cuenta Corriente</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <div>
-                                    <div class="flex justify-between items-center mb-1">
-                                        <label class="text-slate-300">Cantidad Vendida</label>
-                                        <select id="post-rcpt-qty-unit" class="bg-slate-950 text-amber-400 border border-slate-700 rounded text-[10px] px-1 py-0.5 font-medium">
-                                            <option value="kg">Kilogramos (kg)</option>
-                                            <option value="g">Gramos (g)</option>
-                                            <option value="u">Unidades (u)</option>
-                                        </select>
-                                    </div>
-                                    <input type="number" step="0.01" id="post-rcpt-qty" required value="50" oninput="calculateTotalReceipt()" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                </div>
-                                <div>
-                                    <label class="block text-slate-300 mb-1">Precio Unitario ($)</label>
-                                    <input type="number" step="0.1" id="post-rcpt-unitprice" required value="5500" oninput="calculateTotalReceipt()" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                </div>
-                                <div>
-                                    <label class="block text-slate-300 mb-1">Precio Total Calculado ($)</label>
-                                    <input type="number" step="0.1" id="post-rcpt-total" readonly value="275000" class="w-full bg-slate-950 border border-slate-800 text-emerald-400 font-bold rounded px-3 py-2">
-                                </div>
-                            </div>
-
-                            <!-- Campos condicionales para Cheque -->
-                            <div id="cheque-fields-container" class="hidden bg-slate-900/80 p-4 border border-amber-900/40 rounded-lg space-y-3">
-                                <h4 class="text-xs font-bold text-amber-500 uppercase">📌 Datos Obligatorios del Cheque</h4>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-slate-300 mb-1">Número de Cheque</label>
-                                        <input type="text" id="post-rcpt-chqnum" placeholder="Ej: CHQ-004928" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-300 mb-1">Banco Emisor</label>
-                                        <input type="text" id="post-rcpt-chqbank" placeholder="Ej: Banco Macro" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-300 mb-1">Fecha de Emisión</label>
-                                        <input type="date" id="post-rcpt-chqissuedate" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                    </div>
-                                    <div>
-                                        <label class="block text-slate-300 mb-1">Fecha de Cobro / Pago</label>
-                                        <input type="date" id="post-rcpt-chqpaydate" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2 text-slate-100">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded transition shadow-lg">
-                                Emitir y Registrar Recibo Comercial
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </section>
-
-            <!-- VISTA 3: ENDPOINTS API -->
-            <section id="sec-endpoints" class="hidden space-y-6">
-                <div>
-                    <h1 class="text-2xl font-bold text-amber-500">Probador de Endpoints</h1>
-                    <p class="text-slate-400 text-xs mt-1">Ejecuta consultas en tiempo real a la API de FastAPI</p>
-                </div>
+            <!-- PESTAÑA 3: FORMULARIOS DE REGISTRO -->
+            <section id="tab-register" class="tab-content hidden space-y-8">
+                <h2 class="text-2xl font-bold text-slate-900">Altas y Emisión de Comprobantes</h2>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="space-y-3">
-                        <div class="bg-slate-800/40 border border-slate-700/60 p-4 rounded-xl space-y-3">
-                            <h3 class="text-xs font-bold text-slate-400 uppercase">Catálogo de Quesos</h3>
-                            <button onclick="testEndpoint('/cheeses/varieties/')" class="w-full flex justify-between items-center bg-slate-800 hover:bg-slate-700 p-3 rounded-lg border border-slate-700 text-xs transition">
-                                <span class="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded font-mono font-bold">GET</span>
-                                <span class="font-mono text-slate-300">/cheeses/varieties/</span>
-                                <span class="text-slate-400">Probar ➔</span>
+                    <!-- NUEVA VARIEDAD -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-lg mb-4 text-slate-800">1. Nueva Variedad de Queso</h3>
+                        <form id="createVarietyForm" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-sm font-medium text-slate-700">Nombre</label>
+                                    <input type="text" id="varName" required placeholder="Ej: Pategrás"
+                                        class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700">Precio / Kg ($)</label>
+                                    <input type="number" step="0.01" min="0" id="varPriceKg" required placeholder="Ej: 7500"
+                                        class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700">Descripción</label>
+                                <input type="text" id="varDesc" placeholder="Ej: Pasta semidura, 45 días de maduración"
+                                    class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            </div>
+                            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                Guardar Variedad
                             </button>
-                        </div>
-
-                        <div class="bg-slate-800/40 border border-slate-700/60 p-4 rounded-xl space-y-3">
-                            <h3 class="text-xs font-bold text-slate-400 uppercase">Lotes y Producción</h3>
-                            <button onclick="testEndpoint('/batches/')" class="w-full flex justify-between items-center bg-slate-800 hover:bg-slate-700 p-3 rounded-lg border border-slate-700 text-xs transition">
-                                <span class="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded font-mono font-bold">GET</span>
-                                <span class="font-mono text-slate-300">/batches/</span>
-                                <span class="text-slate-400">Probar ➔</span>
-                            </button>
-                        </div>
-
-                        <div class="bg-slate-800/40 border border-slate-700/60 p-4 rounded-xl space-y-3">
-                            <h3 class="text-xs font-bold text-slate-400 uppercase">Ventas y Recibos</h3>
-                            <button onclick="testEndpoint('/receipts/')" class="w-full flex justify-between items-center bg-slate-800 hover:bg-slate-700 p-3 rounded-lg border border-slate-700 text-xs transition">
-                                <span class="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded font-mono font-bold">GET</span>
-                                <span class="font-mono text-slate-300">/receipts/</span>
-                                <span class="text-slate-400">Probar ➔</span>
-                            </button>
-                        </div>
+                        </form>
                     </div>
 
-                    <!-- Visualizador de Respuesta JSON -->
-                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col h-[400px]">
-                        <div class="flex justify-between items-center pb-3 border-b border-slate-800 mb-3">
-                            <span class="text-xs font-mono text-slate-400" id="json-endpoint-name">Selecciona un endpoint...</span>
-                            <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono" id="json-status">STATUS: -</span>
-                        </div>
-                        <pre id="json-viewer" class="flex-1 font-mono text-xs text-emerald-400 overflow-auto bg-slate-900/50 p-3 rounded-lg">Clica en "Probar ➔" sobre cualquiera de los endpoints para ver el JSON recibido en tiempo real.</pre>
+                    <!-- NUEVO LOTE -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-lg mb-4 text-slate-800">2. Ingresar Lote a Cava</h3>
+                        <form id="createBatchForm" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700">Variedad</label>
+                                    <select id="batchVarietyId" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700">Fecha de Elaboración</label>
+                                    <input type="date" id="batchProdDate" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700">Peso Total (kg)</label>
+                                    <input type="number" step="0.01" min="0.01" id="batchWeight" required
+                                        class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700">Leche (L)</label>
+                                    <input type="number" step="0.1" min="0.1" id="batchMilk" required
+                                        class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700">Unidades / Hormas</label>
+                                    <input type="number" min="1" id="batchUnits" required
+                                        class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                </div>
+                            </div>
+                            <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                                Registrar Lote
+                            </button>
+                        </form>
                     </div>
+                </div>
+
+                <!-- EMISIÓN DE RECIBO MULTIPRODUCTO -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-lg mb-4 text-slate-800">3. Emitir Recibo Comercial (Multiproducto)</h3>
+                    <form id="createReceiptForm" class="space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700">Nombre del Cliente</label>
+                                <input type="text" id="rcptClient" required placeholder="Ej: Distribuidora del Centro"
+                                    class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700">Forma de Pago</label>
+                                <select id="rcptPayment" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                    <option value="efectivo">Efectivo</option>
+                                    <option value="transferencia">Transferencia</option>
+                                    <option value="cheque">Cheque</option>
+                                    <option value="cuenta corriente">Cuenta Corriente</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- CAMPOS CONDICIONALES PARA CHEQUE -->
+                        <div id="chequeFieldsContainer" class="hidden bg-amber-50/60 p-4 rounded-xl border border-amber-200 space-y-3">
+                            <p class="text-xs font-bold uppercase text-amber-900">Datos del Cheque</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700">N° de Cheque</label>
+                                    <input type="text" id="chequeNumber" placeholder="Ej: 00482910"
+                                        class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700">Banco Emisor</label>
+                                    <input type="text" id="chequeBank" placeholder="Ej: Banco Macro"
+                                        class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700">Fecha de Emisión</label>
+                                    <input type="date" id="chequeIssueDate"
+                                        class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700">Fecha de Pago</label>
+                                    <input type="date" id="chequePaymentDate"
+                                        class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm bg-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AGREGAR ÍTEMS AL RECIBO -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                            <p class="text-xs font-bold uppercase text-slate-500">Agregar productos al comprobante</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-medium text-slate-600">Variedad</label>
+                                    <select id="itemVarietySelect" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm bg-white"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600">Cantidad</label>
+                                    <div class="flex mt-1">
+                                        <input type="number" step="0.01" min="0.01" id="itemQty" placeholder="0.00"
+                                            class="w-full rounded-l-lg border border-slate-300 px-2.5 py-2 text-sm">
+                                        <select id="itemUnit" class="rounded-r-lg border-y border-r border-slate-300 bg-slate-100 px-2 text-xs font-semibold">
+                                            <option value="kg">kg</option>
+                                            <option value="g">g</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600">Precio por Kg ($)</label>
+                                    <input type="number" step="0.01" min="0.01" id="itemPriceKg" placeholder="Ej: 7500"
+                                        class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm bg-white">
+                                </div>
+                                <button type="button" id="addReceiptItemBtn"
+                                    class="bg-slate-800 hover:bg-slate-900 text-white py-2 px-3 rounded-lg text-sm font-medium">
+                                    + Agregar
+                                </button>
+                            </div>
+
+                            <!-- LISTA DE ÍTEMS AGREGADOS -->
+                            <ul id="receiptItemsList" class="divide-y divide-slate-200 text-sm"></ul>
+
+                            <div class="flex justify-between items-center pt-3 border-t border-slate-200 font-bold text-slate-900">
+                                <span>Total Calculado (<span id="totalKgDisplay">0.00</span> kg):</span>
+                                <span class="text-lg text-emerald-700">$ <span id="totalPriceDisplay">0.00</span> ARS</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-lg text-sm font-semibold">
+                            Emitir Recibo y Descontar Stock
+                        </button>
+                    </form>
                 </div>
             </section>
-
-            <!-- VISTA 4: PERFIL DE USUARIO -->
-            <section id="sec-profile" class="hidden space-y-6">
-                <div>
-                    <h1 class="text-2xl font-bold text-amber-500">Perfil de Usuario</h1>
-                    <p class="text-slate-400 text-xs mt-1">Datos de la sesión activa en el sistema</p>
-                </div>
-
-                <div class="max-w-xl bg-slate-800/40 border border-slate-700/60 p-6 rounded-xl space-y-4">
-                    <div class="flex items-center space-x-4 pb-4 border-b border-slate-700/60">
-                        <div class="w-16 h-16 bg-amber-600/20 text-amber-500 rounded-full flex items-center justify-center text-2xl font-bold border border-amber-500/40">
-                            👤
-                        </div>
-                        <div>
-                            <h3 id="profile-name" class="font-bold text-lg text-slate-100">Cargando...</h3>
-                            <span class="text-xs bg-amber-950 text-amber-400 border border-amber-800 px-2 py-0.5 rounded-full">Administrador / Auditor</span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4 text-xs">
-                        <div>
-                            <span class="text-slate-400 block mb-1">Estado de Cuenta</span>
-                            <span class="text-emerald-400 font-semibold">● Activa</span>
-                        </div>
-                        <div>
-                            <span class="text-slate-400 block mb-1">Backend API Host</span>
-                            <span class="font-mono text-slate-300">http://127.0.0.1:8000</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
         </main>
     </div>
 
-    <!-- JAVASCRIPT PRINCIPAL -->
+    <!-- MODAL DE DETALLE DE LOTES POR VARIEDAD -->
+    <div id="batchesModal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 id="modalVarietyTitle" class="text-xl font-bold text-slate-900">Lotes en Cava</h3>
+                <button id="closeBatchesModal" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+            </div>
+            <div class="overflow-x-auto max-h-96">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-slate-600 font-semibold">
+                        <tr>
+                            <th class="p-3">ID</th>
+                            <th class="p-3">Peso (kg)</th>
+                            <th class="p-3">Unidades</th>
+                            <th class="p-3">Leche (L)</th>
+                            <th class="p-3">Elaboración</th>
+                            <th class="p-3 text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalBatchesTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÁREA OCULTA PARA IMPRESIÓN DE RECIBO -->
+    <div id="printArea" class="hidden"></div>
+
     <script>
         const API_URL = "http://127.0.0.1:8000";
-        let currentUser = null;
-        let varietiesCache = [];
+        let token = localStorage.getItem("curadotrack_token") || "";
+        let currentUser = localStorage.getItem("curadotrack_user") || "";
+        let varieties = [];
+        let batches = [];
+        let receipts = [];
+        let receiptCart = [];
+        let ccDebtorsCache = [];
 
-        function getAuthHeaders() {
-            const token = localStorage.getItem("access_token");
-            return {
-                'Content-Type': 'application/json',
-                'Authorization': token ? `Bearer ${token}` : ''
-            };
+        // --- SANITIZACIÓN CONTRA XSS ---
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
         }
 
-        // 1. Manejo de Inicio de Sesión REAL con Validación en FastAPI
-        async function handleRealLogin(event) {
-            event.preventDefault();
-            
-            const usernameVal = document.getElementById("login-user").value;
-            const passwordVal = document.getElementById("login-password").value;
-            const errorLabel = document.getElementById("login-error");
-            
-            errorLabel.classList.add("hidden");
+        async function fetchLoggedInUserName(loginUsername, loginData) {
+            let resolvedName =
+                loginData?.full_name ||
+                loginData?.nombre ||
+                loginData?.name ||
+                loginData?.user?.full_name ||
+                loginData?.user?.nombre ||
+                loginData?.user?.name ||
+                "";
+
+            if (!resolvedName && token) {
+                try {
+                    const meRes = await fetch(`${API_URL}/users/me`, {
+                        headers: { "Authorization": `Bearer ${token}` }
+                    });
+                    if (meRes.ok) {
+                        const meData = await meRes.json();
+                        resolvedName =
+                            meData?.full_name ||
+                            meData?.nombre ||
+                            meData?.name ||
+                            meData?.username ||
+                            "";
+                    }
+                } catch (_) {
+                    // Si no existe /users/me, se usa el dato del login o el usuario ingresado
+                }
+            }
+
+            return (resolvedName || loginUsername || "").trim();
+        }
+
+        function renderCurrentUser() {
+            const nameEl = document.getElementById("currentUserName");
+            const avatarEl = document.getElementById("userAvatarInitial");
+            const displayUser = (currentUser || "").trim();
+
+            if (nameEl) nameEl.textContent = displayUser;
+            if (avatarEl) avatarEl.textContent = displayUser ? displayUser.charAt(0).toUpperCase() : "";
+        }
+
+        // --- AUTENTICACIÓN ---
+        async function initApp() {
+            if (!token) {
+                document.getElementById("loginScreen").classList.remove("hidden");
+                document.getElementById("appScreen").classList.add("hidden");
+                return;
+            }
+            currentUser = localStorage.getItem("curadotrack_user") || currentUser || "";
+            if (!currentUser) {
+                const formUsername = document.getElementById("loginUsername")?.value || "";
+                currentUser = await fetchLoggedInUserName(formUsername, null);
+                if (currentUser) {
+                    localStorage.setItem("curadotrack_user", currentUser);
+                }
+            }
+            renderCurrentUser();
+            document.getElementById("loginScreen").classList.add("hidden");
+            document.getElementById("appScreen").classList.remove("hidden");
+            await loadAllData();
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const username = document.getElementById("loginUsername").value;
+            const password = document.getElementById("loginPassword").value;
+            const errEl = document.getElementById("loginError");
+            errEl.classList.add("hidden");
+
+            const formData = new URLSearchParams();
+            formData.append("username", username);
+            formData.append("password", password);
 
             try {
-                const formData = new URLSearchParams();
-                formData.append('username', usernameVal);
-                formData.append('password', passwordVal);
-
                 const res = await fetch(`${API_URL}/token`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
                     body: formData
                 });
-
-                if (res.ok) {
-                    const data = await res.json();
-                    localStorage.setItem("access_token", data.access_token);
-                    currentUser = { username: usernameVal };
-
-                    document.getElementById("view-login").classList.add("hidden");
-                    document.getElementById("view-dashboard").classList.remove("hidden");
-                    
-                    navigate('stock');
-                    checkApiConnection();
-                } else {
-                    const errData = await res.json().catch(() => ({}));
-                    errorLabel.textContent = `❌ ${errData.detail || 'Usuario o contraseña incorrectos.'}`;
-                    errorLabel.classList.remove("hidden");
-                }
+                if (!res.ok) throw new Error("Usuario o contraseña incorrectos.");
+                const data = await res.json();
+                token = data.access_token;
+                currentUser = await fetchLoggedInUserName(username, data);
+                localStorage.setItem("curadotrack_token", token);
+                localStorage.setItem("curadotrack_user", currentUser);
+                renderCurrentUser();
+                await initApp();
             } catch (err) {
-                errorLabel.textContent = "❌ Error de conexión con el servidor FastAPI.";
-                errorLabel.classList.remove("hidden");
+                errEl.textContent = err.message;
+                errEl.classList.remove("hidden");
             }
+        });
 
-            return false;
-        }
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            localStorage.removeItem("curadotrack_token");
+            localStorage.removeItem("curadotrack_user");
+            token = "";
+            currentUser = "";
+            renderCurrentUser();
+            initApp();
+        });
 
-        // 2. Manejo de Cierre de Sesión
-        window.handleLogout = function() {
-            currentUser = null;
-            localStorage.removeItem("access_token");
-            document.getElementById("view-dashboard").classList.add("hidden");
-            document.getElementById("view-login").classList.remove("hidden");
-            document.getElementById("login-password").value = "";
-        };
-
-        // 3. Navegación entre Vistas
-        window.navigate = function(viewName) {
-            ['stock', 'forms', 'endpoints', 'profile'].forEach(v => {
-                document.getElementById(`sec-${v}`).classList.add('hidden');
-                document.getElementById(`nav-${v}`).classList.remove('sidebar-item-active');
+        // --- NAVEGACIÓN DE PESTAÑAS ---
+        function activateTab(targetTab) {
+            document.querySelectorAll(".nav-btn").forEach(b => {
+                b.classList.remove("bg-amber-600", "text-white");
+                b.classList.add("text-slate-300");
+                if (b.getAttribute("data-tab") === targetTab) {
+                    b.classList.add("bg-amber-600", "text-white");
+                    b.classList.remove("text-slate-300");
+                }
             });
-
-            document.getElementById(`sec-${viewName}`).classList.remove('hidden');
-            document.getElementById(`nav-${viewName}`).classList.add('sidebar-item-active');
-
-            if (viewName === 'stock') loadStockData();
-            if (viewName === 'forms') loadVarietiesDropdowns();
-            if (viewName === 'profile') loadProfileData();
-        };
-
-        // 4. Verificación de Conexión a FastAPI
-        async function checkApiConnection() {
-            const badge = document.getElementById("api-status-badge");
-            try {
-                const res = await fetch(`${API_URL}/`);
-                if (res.ok) {
-                    badge.textContent = "● API Online";
-                    badge.className = "text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded-full inline-block";
-                }
-            } catch (err) {
-                badge.textContent = "● API Offline";
-                badge.className = "text-[10px] bg-rose-950 text-rose-400 border border-rose-800 px-2 py-0.5 rounded-full inline-block";
-            }
+            document.querySelectorAll(".tab-content").forEach(sec => sec.classList.add("hidden"));
+            const section = document.getElementById(`tab-${targetTab}`);
+            if (section) section.classList.remove("hidden");
         }
 
-        function formatWeightDisplay(weightInKg) {
-            if (!weightInKg || weightInKg <= 0) return '0 kg';
-            if (weightInKg < 1) {
-                const grams = Math.round(weightInKg * 1000);
-                return `${grams} g`;
-            }
-            return `${weightInKg} kg`;
-        }
-
-        // 5. Caché de Variedades para asociar nombres
-        async function loadVarietiesCache() {
-            try {
-                const res = await fetch(`${API_URL}/cheeses/varieties/`, { headers: getAuthHeaders() });
-                if (res.ok) {
-                    varietiesCache = await res.json();
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const target = btn.getAttribute("data-tab");
+                activateTab(target);
+                if (target === "cc") {
+                    renderCCSection();
                 }
-            } catch (err) {
-                console.error("Error cargando variedades:", err);
-                varietiesCache = [];
-            }
+            });
+        });
+
+        function irAPestanaCC(preselectClient = "") {
+            activateTab("cc");
+            renderCCSection(preselectClient);
         }
+        window.irAPestanaCC = irAPestanaCC;
 
-        async function loadVarietiesDropdowns() {
-            await loadVarietiesCache();
-            const select = document.getElementById("post-batch-varid");
-            if (select) {
-                select.innerHTML = varietiesCache.length ? varietiesCache.map(v => `
-                    <option value="${v.id}">🧀 ${v.name} (ID: ${v.id})</option>
-                `).join('') : `<option value="">No hay variedades registradas</option>`;
-            }
-        }
-
-        // 6. Cargar Stock (Ahora cruzando el ID con el nombre real del queso)
-        async function loadStockData() {
-            await loadVarietiesCache();
-            document.getElementById("metric-varieties").textContent = varietiesCache.length;
-
-            try {
-                const resBatches = await fetch(`${API_URL}/batches/`, { headers: getAuthHeaders() });
-                const batches = await resBatches.json();
-                
-                if (Array.isArray(batches)) {
-                    document.getElementById("metric-batches").textContent = batches.length;
-                    const totalWeight = batches.reduce((sum, b) => sum + (b.total_weight_kg || 0), 0);
-                    document.getElementById("metric-weight").textContent = formatWeightDisplay(totalWeight);
-
-                    const tbody = document.getElementById("tbl-batches");
-                    if (batches.length > 0) {
-                        tbody.innerHTML = batches.map(b => {
-                            // Buscar el nombre de la variedad según el ID del lote
-                            const variedad = varietiesCache.find(v => v.id === b.variety_id);
-                            const nombreQueso = variedad ? variedad.name : `Variedad #${b.variety_id}`;
-
-                            return `
-                                <tr class="hover:bg-slate-800/40">
-                                    <td class="p-3 font-mono">#${b.id}</td>
-                                    <td class="p-3 font-semibold text-amber-400">🧀 ${nombreQueso}</td>
-                                    <td class="p-3 font-semibold text-emerald-400">${formatWeightDisplay(b.total_weight_kg)}</td>
-                                    <td class="p-3">${b.quantity_units} u.</td>
-                                    <td class="p-3 text-slate-400">${b.milk_liters_used} L</td>
-                                </tr>
-                            `;
-                        }).join('');
-                    } else {
-                        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500">No hay lotes registrados en la base de datos.</td></tr>`;
-                    }
-                }
-            } catch (err) {
-                console.error("Error cargando stock:", err);
-            }
-        }
-
-        // 7. Crear Variedad
-        window.createVariety = async function(event) {
-            event.preventDefault();
-            const name = document.getElementById("post-var-name").value;
-            const description = document.getElementById("post-var-desc").value;
-
-            try {
-                const res = await fetch(`${API_URL}/cheeses/varieties/`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({ name, description })
-                });
-
-                if (res.ok) {
-                    alert("✅ Variedad creada con éxito!");
-                    document.getElementById("post-var-name").value = "";
-                    document.getElementById("post-var-desc").value = "";
-                    navigate('stock');
-                } else {
-                    const errData = await res.json();
-                    alert(`❌ Error al crear: ${JSON.stringify(errData)}`);
-                }
-            } catch (err) {
-                alert(`❌ Error de conexión: ${err.message}`);
-            }
-        };
-
-        // 8. Crear Lote
-        window.createBatch = async function(event) {
-            event.preventDefault();
-            const variety_id = parseInt(document.getElementById("post-batch-varid").value);
-            const total_weight_kg = parseFloat(document.getElementById("post-batch-weight").value);
-            const milk_liters_used = parseFloat(document.getElementById("post-batch-milk").value);
-            const quantity_units = parseInt(document.getElementById("post-batch-units").value);
-
-            try {
-                const res = await fetch(`${API_URL}/batches/`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({ variety_id, total_weight_kg, milk_liters_used, quantity_units })
-                });
-
-                if (res.ok) {
-                    alert("✅ Lote registrado con éxito!");
-                    navigate('stock');
-                } else {
-                    const errData = await res.json();
-                    alert(`❌ Error al crear lote: ${JSON.stringify(errData)}`);
-                }
-            } catch (err) {
-                alert(`❌ Error de conexión: ${err.message}`);
-            }
-        };
-
-        // 9. Recibos / Ventas con soporte de Gramos
-        window.calculateTotalReceipt = function() {
-            const qty = parseFloat(document.getElementById("post-rcpt-qty").value) || 0;
-            const unitPrice = parseFloat(document.getElementById("post-rcpt-unitprice").value) || 0;
-            document.getElementById("post-rcpt-total").value = (qty * unitPrice).toFixed(2);
-        };
-
-        window.toggleChequeFields = function(paymentType) {
-            const chequeContainer = document.getElementById("cheque-fields-container");
-            if (paymentType === "cheque") {
+        // --- MOSTRAR/OCULTAR CAMPOS DE CHEQUE ---
+        document.getElementById("rcptPayment").addEventListener("change", (e) => {
+            const chequeContainer = document.getElementById("chequeFieldsContainer");
+            if (e.target.value === "cheque") {
                 chequeContainer.classList.remove("hidden");
+                document.getElementById("chequeNumber").required = true;
+                document.getElementById("chequeBank").required = true;
             } else {
                 chequeContainer.classList.add("hidden");
+                document.getElementById("chequeNumber").required = false;
+                document.getElementById("chequeBank").required = false;
             }
-        };
+        });
 
-        window.createReceipt = async function(event) {
-            event.preventDefault();
-            
-            const client_name = document.getElementById("post-rcpt-client").value;
-            const sold_material = document.getElementById("post-rcpt-material").value;
-            const payment_type = document.getElementById("post-rcpt-paymenttype").value;
-            
-            let rawQty = parseFloat(document.getElementById("post-rcpt-qty").value);
-            const qtyUnit = document.getElementById("post-rcpt-qty-unit").value;
-
-            const quantity_sold = qtyUnit === "g" ? rawQty / 1000 : rawQty;
-            
-            const unit_price = parseFloat(document.getElementById("post-rcpt-unitprice").value);
-            const total_price = parseFloat(document.getElementById("post-rcpt-total").value);
-
-            const payload = {
-                client_name,
-                sold_material,
-                payment_type,
-                quantity_sold,
-                unit_price,
-                total_price
+        // --- CARGA DE DATOS ---
+        async function authFetch(endpoint, options = {}) {
+            options.headers = {
+                ...(options.headers || {}),
+                "Authorization": `Bearer ${token}`
             };
-
-            if (payment_type === "cheque") {
-                payload.cheque_number = document.getElementById("post-rcpt-chqnum").value;
-                payload.cheque_bank = document.getElementById("post-rcpt-chqbank").value;
-                
-                const issueDate = document.getElementById("post-rcpt-chqissuedate").value;
-                const payDate = document.getElementById("post-rcpt-chqpaydate").value;
-
-                if (issueDate) payload.cheque_issue_date = new Date(issueDate).toISOString();
-                if (payDate) payload.cheque_payment_date = new Date(payDate).toISOString();
+            const res = await fetch(`${API_URL}${endpoint}`, options);
+            if (res.status === 401) {
+                localStorage.removeItem("curadotrack_token");
+                localStorage.removeItem("curadotrack_user");
+                token = "";
+                currentUser = "";
+                renderCurrentUser();
+                initApp();
+                throw new Error("Sesión expirada.");
             }
+            return res;
+        }
 
+        async function loadAllData() {
             try {
-                const res = await fetch(`${API_URL}/receipts/`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify(payload)
-                });
+                const [resVar, resBatch, resRcpt] = await Promise.all([
+                    authFetch("/cheeses/varieties/"),
+                    authFetch("/batches/"),
+                    authFetch("/receipts/")
+                ]);
+                varieties = await resVar.json();
+                batches = await resBatch.json();
+                receipts = await resRcpt.json();
 
-                if (res.ok) {
-                    alert("✅ Recibo emitido y guardado con éxito!");
-                    navigate('endpoints');
-                    testEndpoint('/receipts/');
-                } else {
-                    const errData = await res.json();
-                    alert(`❌ Error de validación: ${JSON.stringify(errData.detail || errData)}`);
-                }
+                renderVarieties();
+                populateVarietySelects();
+                renderReceiptsTable(receipts);
+                renderCCSection();
             } catch (err) {
-                alert(`❌ Error de conexión: ${err.message}`);
-            }
-        };
-
-        // 10. Probar Endpoints GET
-        window.testEndpoint = async function(endpointPath) {
-            const viewer = document.getElementById("json-viewer");
-            const epLabel = document.getElementById("json-endpoint-name");
-            const statusLabel = document.getElementById("json-status");
-
-            epLabel.textContent = `GET ${endpointPath}`;
-            viewer.textContent = "Cargando respuesta...";
-            statusLabel.textContent = "STATUS: ...";
-
-            try {
-                const res = await fetch(`${API_URL}${endpointPath}`, {
-                    headers: getAuthHeaders()
-                });
-                const data = await res.json();
-                
-                statusLabel.textContent = `STATUS: ${res.status} OK`;
-                statusLabel.className = "text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded font-mono";
-                viewer.textContent = JSON.stringify(data, null, 2);
-            } catch (err) {
-                statusLabel.textContent = "STATUS: ERROR";
-                statusLabel.className = "text-[10px] bg-rose-950 text-rose-400 border border-rose-800 px-2 py-0.5 rounded font-mono";
-                viewer.textContent = `// Error de conexión al endpoint:\n${err.message}`;
-            }
-        };
-
-        // 11. Perfil
-        function loadProfileData() {
-            if (currentUser) {
-                document.getElementById("profile-name").textContent = currentUser.username;
+                console.error("Error cargando datos:", err);
             }
         }
+
+        // --- RENDER DE VARIEDADES Y STOCK (CON PESO TOTAL EN CAVA) ---
+        function renderVarieties() {
+            const tbody = document.getElementById("varietiesTableBody");
+            tbody.innerHTML = "";
+
+            let totalCavaKg = 0;
+
+            varieties.forEach(v => {
+                const varBatches = batches.filter(b => b.variety_id === v.id);
+                const totalKg = varBatches.reduce((sum, b) => sum + b.total_weight_kg, 0);
+                const totalUnits = varBatches.reduce((sum, b) => sum + b.quantity_units, 0);
+                totalCavaKg += totalKg;
+
+                const priceDisplay = typeof v.price_per_kg === "number" ? v.price_per_kg.toFixed(2) : "0.00";
+
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-amber-700 cursor-pointer hover:underline view-batches-btn" data-id="${v.id}">
+                        ${escapeHTML(v.name)}
+                    </td>
+                    <td class="p-4 text-slate-600">${escapeHTML(v.description || "-")}</td>
+                    <td class="p-4 text-right font-semibold text-emerald-700">$ ${priceDisplay}</td>
+                    <td class="p-4 text-right font-semibold">${totalKg.toFixed(2)} kg</td>
+                    <td class="p-4 text-right text-slate-600">${totalUnits}</td>
+                    <td class="p-4 text-center space-x-2 whitespace-nowrap">
+                        <button class="edit-price-btn text-emerald-600 hover:text-emerald-800" data-id="${v.id}" title="Editar Precio/Kg">💲</button>
+                        <button class="edit-var-btn text-blue-600 hover:text-blue-800" data-id="${v.id}" title="Editar Nombre">✏️</button>
+                        <button class="del-var-btn text-red-600 hover:text-red-800" data-id="${v.id}" title="Eliminar">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById("totalCavaWeightDisplay").textContent = `${totalCavaKg.toFixed(2)} kg`;
+            document.getElementById("totalVarietiesDisplay").textContent = varieties.length;
+
+            tbody.querySelectorAll(".view-batches-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    openBatchesModal(Number(btn.dataset.id));
+                });
+            });
+
+            tbody.querySelectorAll(".edit-price-btn").forEach(btn => {
+                btn.addEventListener("click", async (e) => {
+                    e.stopPropagation();
+                    const id = Number(btn.dataset.id);
+                    const current = varieties.find(v => v.id === id);
+                    const newPrice = parseFloat(prompt(`Nuevo precio por kilo ($) para ${current.name}:`, current.price_per_kg || 0));
+                    if (isNaN(newPrice) || newPrice < 0) return alert("Ingresa un precio válido.");
+
+                    await authFetch(`/cheeses/varieties/${id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ price_per_kg: newPrice })
+                    });
+                    await loadAllData();
+                });
+            });
+
+            tbody.querySelectorAll(".edit-var-btn").forEach(btn => {
+                btn.addEventListener("click", async (e) => {
+                    e.stopPropagation();
+                    const id = Number(btn.dataset.id);
+                    const current = varieties.find(v => v.id === id);
+                    const newName = prompt("Nuevo nombre de la variedad:", current.name);
+                    if (!newName || !newName.trim()) return;
+
+                    await authFetch(`/cheeses/varieties/${id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ name: newName.trim() })
+                    });
+                    await loadAllData();
+                });
+            });
+
+            tbody.querySelectorAll(".del-var-btn").forEach(btn => {
+                btn.addEventListener("click", async (e) => {
+                    e.stopPropagation();
+                    if (!confirm("¿Eliminar esta variedad?")) return;
+                    await authFetch(`/cheeses/varieties/${btn.dataset.id}`, { method: "DELETE" });
+                    await loadAllData();
+                });
+            });
+        }
+
+        // --- LÓGICA DE CUENTAS CORRIENTES (AGRUPADA POR CLIENTE) ---
+        function computeCCDebtors() {
+            const grouped = new Map();
+            receipts.forEach(r => {
+                if ((r.payment_type || "").toLowerCase() === "cuenta corriente" && Number(r.total_price) > 0) {
+                    const key = (r.client_name || "Sin nombre").trim().toLowerCase();
+                    if (!grouped.has(key)) {
+                        grouped.set(key, {
+                            clientName: (r.client_name || "Sin nombre").trim(),
+                            totalDebt: 0,
+                            receipts: []
+                        });
+                    }
+                    const entry = grouped.get(key);
+                    entry.totalDebt += Number(r.total_price);
+                    entry.receipts.push(r);
+                }
+            });
+            return Array.from(grouped.values()).sort((a, b) => b.totalDebt - a.totalDebt);
+        }
+
+        function renderCCSection(preselectClient = "") {
+            ccDebtorsCache = computeCCDebtors();
+
+            const totalGlobal = ccDebtorsCache.reduce((sum, d) => sum + d.totalDebt, 0);
+            document.getElementById("totalCCGlobalDisplay").textContent = `$ ${totalGlobal.toFixed(2)} ARS`;
+
+            const selectEl = document.getElementById("ccSelectCliente");
+            const prevValue = preselectClient || selectEl.value;
+            selectEl.innerHTML = '<option value="">-- Selecciona un cliente con deuda --</option>';
+
+            ccDebtorsCache.forEach(d => {
+                const opt = document.createElement("option");
+                opt.value = d.clientName;
+                opt.textContent = `${d.clientName} — Debe: $${d.totalDebt.toFixed(2)}`;
+                opt.dataset.debt = d.totalDebt;
+                if (prevValue && prevValue.toLowerCase() === d.clientName.toLowerCase()) {
+                    opt.selected = true;
+                }
+                selectEl.appendChild(opt);
+            });
+
+            syncCCFormSelectedClient();
+            renderCCDebtorsTable();
+        }
+
+        function syncCCFormSelectedClient() {
+            const selectEl = document.getElementById("ccSelectCliente");
+            const opt = selectEl.options[selectEl.selectedIndex];
+            const debt = parseFloat(opt?.dataset?.debt || 0);
+            document.getElementById("ccSaldoActualReadonly").value = `$ ${debt.toFixed(2)}`;
+            document.getElementById("ccMontoPagado").value = debt > 0 ? debt.toFixed(2) : "";
+        }
+
+        document.getElementById("ccSelectCliente").addEventListener("change", syncCCFormSelectedClient);
+
+        function seleccionarDeudorParaCobro(clientName) {
+            const selectEl = document.getElementById("ccSelectCliente");
+            for (let i = 0; i < selectEl.options.length; i++) {
+                if (selectEl.options[i].value.toLowerCase() === clientName.toLowerCase()) {
+                    selectEl.selectedIndex = i;
+                    break;
+                }
+            }
+            syncCCFormSelectedClient();
+            document.getElementById("ccMontoPagado").focus();
+        }
+        window.seleccionarDeudorParaCobro = seleccionarDeudorParaCobro;
+
+        function renderCCDebtorsTable() {
+            const tbody = document.getElementById("ccDebtorsTableBody");
+            const searchQuery = (document.getElementById("searchCCClientInput")?.value || "").trim().toLowerCase();
+
+            const filtered = searchQuery
+                ? ccDebtorsCache.filter(d => d.clientName.toLowerCase().includes(searchQuery))
+                : ccDebtorsCache;
+
+            tbody.innerHTML = "";
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-500">No hay clientes con saldo pendiente en cuenta corriente.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(d => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-slate-800">${escapeHTML(d.clientName)}</td>
+                    <td class="p-4 text-center">
+                        <span class="bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full text-xs font-semibold">
+                            ${d.receipts.length} recibo(s)
+                        </span>
+                    </td>
+                    <td class="p-4 text-right font-extrabold text-red-600">$ ${d.totalDebt.toFixed(2)}</td>
+                    <td class="p-4 text-center">
+                        <button type="button" class="cc-select-btn bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+                            data-client="${escapeHTML(d.clientName)}">
+                            💳 Cobrar / Pagar
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll(".cc-select-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    seleccionarDeudorParaCobro(btn.dataset.client);
+                });
+            });
+        }
+
+        document.getElementById("searchCCClientInput").addEventListener("input", renderCCDebtorsTable);
+
+        document.getElementById("formPagoCCDirecto").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const clientName = document.getElementById("ccSelectCliente").value.trim();
+            const monto = parseFloat(document.getElementById("ccMontoPagado").value);
+            const metodoPago = document.getElementById("ccMetodoPago").value;
+
+            if (!clientName) {
+                return alert("Selecciona un cliente con deuda.");
+            }
+            const debtor = ccDebtorsCache.find(d => d.clientName.toLowerCase() === clientName.toLowerCase());
+            if (!debtor) {
+                return alert("El cliente seleccionado no tiene deuda pendiente.");
+            }
+            if (isNaN(monto) || monto <= 0) {
+                return alert("Ingresa un monto válido mayor a 0.");
+            }
+            if (monto > debtor.totalDebt + 0.01) {
+                return alert(`El monto ingresado ($${monto.toFixed(2)}) supera la deuda actual ($${debtor.totalDebt.toFixed(2)}).`);
+            }
+
+            try {
+                let restantePorAplicar = monto;
+                const recibosCliente = [...debtor.receipts].sort((a, b) => a.id - b.id);
+
+                for (const rcpt of recibosCliente) {
+                    if (restantePorAplicar <= 0.009) break;
+                    const deudaRecibo = Number(rcpt.total_price);
+
+                    if (restantePorAplicar >= deudaRecibo - 0.009) {
+                        restantePorAplicar -= deudaRecibo;
+                        const res = await authFetch(`/receipts/${rcpt.id}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                payment_type: metodoPago
+                            })
+                        });
+                        if (!res.ok) throw new Error(`No se pudo actualizar el recibo #${rcpt.id}.`);
+                    } else {
+                        const nuevoSaldoRecibo = Number((deudaRecibo - restantePorAplicar).toFixed(2));
+                        const nuevoUnitPrice = rcpt.quantity_sold > 0 ? Number((nuevoSaldoRecibo / rcpt.quantity_sold).toFixed(4)) : rcpt.unit_price;
+                        restantePorAplicar = 0;
+
+                        const res = await authFetch(`/receipts/${rcpt.id}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                total_price: nuevoSaldoRecibo,
+                                unit_price: nuevoUnitPrice
+                            })
+                        });
+                        if (!res.ok) throw new Error(`No se pudo aplicar el pago parcial al recibo #${rcpt.id}.`);
+                    }
+                }
+
+                const nuevoSaldoCliente = Math.max(0, Number((debtor.totalDebt - monto).toFixed(2)));
+                alert(`Pago de $${monto.toFixed(2)} (${metodoPago}) registrado para ${debtor.clientName}.\nSaldo restante: $${nuevoSaldoCliente.toFixed(2)}`);
+                await loadAllData();
+                renderCCSection();
+            } catch (err) {
+                alert("Error al registrar el pago: " + err.message);
+            }
+        });
+
+        // --- FILTRO DE LOTES POR RANGO DE FECHAS ---
+        const filterBatchStartDate = document.getElementById("filterBatchStartDate");
+        const filterBatchEndDate = document.getElementById("filterBatchEndDate");
+        const clearBatchDateBtn = document.getElementById("clearBatchDateBtn");
+        const filteredBatchesBox = document.getElementById("filteredBatchesBox");
+
+        function handleBatchDateFilter() {
+            const startDate = filterBatchStartDate.value;
+            const endDate = filterBatchEndDate.value;
+
+            if (!startDate && !endDate) {
+                filteredBatchesBox.classList.add("hidden");
+                clearBatchDateBtn.classList.add("hidden");
+                return;
+            }
+
+            clearBatchDateBtn.classList.remove("hidden");
+            const matched = batches.filter(b => {
+                if (!b.production_date) return false;
+                const bDate = b.production_date.split("T")[0];
+                if (startDate && endDate) return bDate >= startDate && bDate <= endDate;
+                if (startDate) return bDate >= startDate;
+                if (endDate) return bDate <= endDate;
+                return false;
+            });
+
+            const tbody = document.getElementById("filteredBatchesTableBody");
+            tbody.innerHTML = "";
+            document.getElementById("filteredBatchesCount").textContent = `${matched.length} lote(s)`;
+
+            if (matched.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">No se encontraron lotes en el rango seleccionado.</td></tr>`;
+            } else {
+                matched.forEach(b => {
+                    const variety = varieties.find(v => v.id === b.variety_id);
+                    const dateStr = b.production_date ? b.production_date.split("T")[0] : "-";
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td class="p-3 font-semibold">#${b.id}</td>
+                        <td class="p-3 font-medium text-amber-800">${escapeHTML(variety ? variety.name : "Desconocida")}</td>
+                        <td class="p-3">${b.total_weight_kg.toFixed(2)} kg</td>
+                        <td class="p-3">${b.quantity_units}</td>
+                        <td class="p-3">${b.milk_liters_used} L</td>
+                        <td class="p-3 text-slate-600">${escapeHTML(dateStr)}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            filteredBatchesBox.classList.remove("hidden");
+        }
+
+        filterBatchStartDate.addEventListener("change", handleBatchDateFilter);
+        filterBatchEndDate.addEventListener("change", handleBatchDateFilter);
+
+        clearBatchDateBtn.addEventListener("click", () => {
+            filterBatchStartDate.value = "";
+            filterBatchEndDate.value = "";
+            filteredBatchesBox.classList.add("hidden");
+            clearBatchDateBtn.classList.add("hidden");
+        });
+
+        // --- MODAL DE LOTES POR VARIEDAD ---
+        function openBatchesModal(varietyId) {
+            const variety = varieties.find(v => v.id === varietyId);
+            document.getElementById("modalVarietyTitle").textContent = `Lotes en Cava — ${variety.name}`;
+            const tbody = document.getElementById("modalBatchesTableBody");
+            tbody.innerHTML = "";
+
+            const varBatches = batches.filter(b => b.variety_id === varietyId);
+            if (varBatches.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">Sin lotes registrados.</td></tr>`;
+            } else {
+                varBatches.forEach(b => {
+                    const dateStr = b.production_date ? b.production_date.split("T")[0] : "-";
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td class="p-3 font-semibold">#${b.id}</td>
+                        <td class="p-3">${b.total_weight_kg.toFixed(2)} kg</td>
+                        <td class="p-3">${b.quantity_units}</td>
+                        <td class="p-3">${b.milk_liters_used} L</td>
+                        <td class="p-3">${escapeHTML(dateStr)}</td>
+                        <td class="p-3 text-center space-x-2">
+                            <button class="edit-batch-btn text-blue-600" data-id="${b.id}">✏️</button>
+                            <button class="del-batch-btn text-red-600" data-id="${b.id}">🗑️</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            tbody.querySelectorAll(".edit-batch-btn").forEach(btn => {
+                btn.addEventListener("click", async (e) => {
+                    e.stopPropagation();
+                    const id = Number(btn.dataset.id);
+                    const b = batches.find(item => item.id === id);
+                    const newW = parseFloat(prompt("Nuevo peso en kg:", b.total_weight_kg));
+                    if (isNaN(newW) || newW <= 0) return alert("El peso debe ser mayor a 0.");
+
+                    await authFetch(`/batches/${id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ total_weight_kg: newW })
+                    });
+                    document.getElementById("batchesModal").classList.add("hidden");
+                    await loadAllData();
+                });
+            });
+
+            tbody.querySelectorAll(".del-batch-btn").forEach(btn => {
+                btn.addEventListener("click", async (e) => {
+                    e.stopPropagation();
+                    if (!confirm("¿Eliminar este lote?")) return;
+                    await authFetch(`/batches/${btn.dataset.id}`, { method: "DELETE" });
+                    document.getElementById("batchesModal").classList.add("hidden");
+                    await loadAllData();
+                });
+            });
+
+            document.getElementById("batchesModal").classList.remove("hidden");
+        }
+
+        document.getElementById("closeBatchesModal").addEventListener("click", () => {
+            document.getElementById("batchesModal").classList.add("hidden");
+        });
+
+        // --- RENDER DE RECIBOS, BÚSQUEDA Y CÁLCULO DE CUENTA CORRIENTE ---
+        function renderReceiptsTable(dataList) {
+            const tbody = document.getElementById("receiptsTableBody");
+            tbody.innerHTML = "";
+
+            if (dataList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-500">No hay recibos registrados.</td></tr>`;
+                return;
+            }
+
+            dataList.forEach(r => {
+                const esCC = (r.payment_type || "").toLowerCase() === "cuenta corriente";
+                const badgeClass = esCC ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-700";
+
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-slate-700">#${r.id}</td>
+                    <td class="p-4 font-medium">${escapeHTML(r.client_name)}</td>
+                    <td class="p-4 text-slate-600">${escapeHTML(r.sold_material)}</td>
+                    <td class="p-4 capitalize"><span class="${badgeClass} px-2.5 py-1 rounded-full text-xs font-semibold">${escapeHTML(r.payment_type)}</span></td>
+                    <td class="p-4 text-right">${r.quantity_sold.toFixed(2)} kg</td>
+                    <td class="p-4 text-right font-bold text-emerald-700">$ ${r.total_price.toFixed(2)}</td>
+                    <td class="p-4 text-center space-x-2 whitespace-nowrap">
+                        ${esCC ? `<button class="pay-rcpt-cc-btn bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-xs font-semibold" data-client="${escapeHTML(r.client_name)}" title="Ir a pagar cuenta corriente">💳 Pagar</button>` : ""}
+                        <button class="print-rcpt-btn text-slate-700 hover:text-black bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded text-xs font-semibold" data-id="${r.id}" title="Imprimir Recibo">
+                            🖨️ Imprimir
+                        </button>
+                        <button class="edit-rcpt-btn text-blue-600 hover:text-blue-800" data-id="${r.id}" title="Editar Total">✏️</button>
+                        <button class="del-rcpt-btn text-red-600 hover:text-red-800" data-id="${r.id}" title="Eliminar">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll(".pay-rcpt-cc-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    irAPestanaCC(btn.dataset.client);
+                });
+            });
+
+            tbody.querySelectorAll(".print-rcpt-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    printReceipt(Number(btn.dataset.id));
+                });
+            });
+
+            tbody.querySelectorAll(".edit-rcpt-btn").forEach(btn => {
+                btn.addEventListener("click", async (e) => {
+                    e.stopPropagation();
+                    const id = Number(btn.dataset.id);
+                    const current = receipts.find(r => r.id === id);
+                    const newTotal = parseFloat(prompt("Nuevo monto total (ARS):", current.total_price));
+                    if (isNaN(newTotal) || newTotal <= 0) return alert("Monto inválido.");
+
+                    const newUnitPrice = current.quantity_sold > 0 ? (newTotal / current.quantity_sold) : current.unit_price;
+
+                    const res = await authFetch(`/receipts/${id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            total_price: newTotal,
+                            unit_price: newUnitPrice
+                        })
+                    });
+                    if (!res.ok) return alert("Error al actualizar el recibo.");
+                    await loadAllData();
+                });
+            });
+
+            tbody.querySelectorAll(".del-rcpt-btn").forEach(btn => {
+                btn.addEventListener("click", async (e) => {
+                    e.stopPropagation();
+                    if (!confirm("¿Eliminar este recibo?")) return;
+                    await authFetch(`/receipts/${btn.dataset.id}`, { method: "DELETE" });
+                    await loadAllData();
+                });
+            });
+        }
+
+        const searchReceiptClientInput = document.getElementById("searchReceiptClient");
+        const clearReceiptSearchBtn = document.getElementById("clearReceiptSearchBtn");
+        const clientDebtCard = document.getElementById("clientDebtCard");
+        const paySearchedClientBtn = document.getElementById("paySearchedClientBtn");
+
+        searchReceiptClientInput.addEventListener("input", () => {
+            const query = searchReceiptClientInput.value.trim().toLowerCase();
+            if (!query) {
+                clearReceiptSearchBtn.classList.add("hidden");
+                clientDebtCard.classList.add("hidden");
+                renderReceiptsTable(receipts);
+                return;
+            }
+            clearReceiptSearchBtn.classList.remove("hidden");
+
+            const filtered = receipts.filter(r => r.client_name.toLowerCase().includes(query));
+            renderReceiptsTable(filtered);
+
+            const ccReceipts = receipts.filter(r =>
+                r.client_name.toLowerCase().includes(query) &&
+                r.payment_type.toLowerCase() === "cuenta corriente"
+            );
+            const totalDebt = ccReceipts.reduce((sum, r) => sum + r.total_price, 0);
+
+            if (totalDebt > 0) {
+                const matchedClientName = ccReceipts[0].client_name;
+                document.getElementById("clientDebtAmount").textContent = `$ ${totalDebt.toFixed(2)} ARS`;
+                document.getElementById("clientDebtName").textContent = `Cliente: ${matchedClientName} (${ccReceipts.length} recibo(s) en cuenta corriente)`;
+                paySearchedClientBtn.onclick = () => irAPestanaCC(matchedClientName);
+                clientDebtCard.classList.remove("hidden");
+            } else {
+                clientDebtCard.classList.add("hidden");
+            }
+        });
+
+        clearReceiptSearchBtn.addEventListener("click", () => {
+            searchReceiptClientInput.value = "";
+            clearReceiptSearchBtn.classList.add("hidden");
+            clientDebtCard.classList.add("hidden");
+            renderReceiptsTable(receipts);
+        });
+
+        // --- IMPRESIÓN DE COMPROBANTE ---
+        function printReceipt(receiptId) {
+            const r = receipts.find(item => item.id === receiptId);
+            if (!r) return;
+
+            const printArea = document.getElementById("printArea");
+            const now = new Date();
+            const dia = String(now.getDate()).padStart(2, '0');
+            const mes = String(now.getMonth() + 1).padStart(2, '0');
+            const anio = now.getFullYear();
+
+            const observacionesTexto = r.payment_type === "cheque"
+                ? `Cheque N°: ${escapeHTML(r.cheque_number || "-")} (${escapeHTML(r.cheque_bank || "-")})`
+                : "Ninguna";
+
+            const ticketTemplate = (tipoCopia) => `
+                <div style="width: 48%; border: 2px solid #000; padding: 10px; font-family: Arial, sans-serif; font-size: 11px; background: #fff; box-sizing: border-box;">
+                    <table style="width: 100%; border-collapse: collapse; border-bottom: 2px solid #000; margin-bottom: 6px;">
+                        <tr>
+                            <td style="width: 35%; border-right: 2px solid #000; padding-bottom: 6px; text-align: center;">
+                                <div style="background: #dc2626; color: #fff; font-weight: bold; border-radius: 20px; padding: 4px; font-size: 13px;">
+                                    "Don Fabián"
+                                </div>
+                                <div style="font-size: 10px; font-weight: bold; margin-top: 2px;">LÁCTEOS</div>
+                            </td>
+                            <td style="width: 15%; text-align: center; border-right: 2px solid #000; font-size: 20px; font-weight: bold;">
+                                X
+                            </td>
+                            <td style="width: 50%; text-align: center;">
+                                <div style="font-weight: bold; font-size: 10px; border-bottom: 1px solid #000; padding-bottom: 2px;">DOCUMENTO NO VALIDO COMO FACTURA</div>
+                                <div style="font-weight: bold; background: #000; color: #fff; padding: 2px; font-size: 11px;">${escapeHTML(tipoCopia)}</div>
+                                <table style="width: 100%; margin-top: 4px; border-collapse: collapse; text-align: center;">
+                                    <tr style="border-top: 1px solid #000;">
+                                        <td style="border-right: 1px solid #000; padding: 2px;">FECHA</td>
+                                        <td style="border-right: 1px solid #000; padding: 2px;">MES</td>
+                                        <td style="padding: 2px;">AÑO</td>
+                                    </tr>
+                                    <tr style="border-top: 1px solid #000; font-weight: bold;">
+                                        <td style="border-right: 1px solid #000; padding: 2px;">${dia}</td>
+                                        <td style="border-right: 1px solid #000; padding: 2px;">${mes}</td>
+                                        <td style="padding: 2px;">${anio}</td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px; border: 1px solid #000; font-size: 11px;">
+                        <tr style="border-bottom: 1px solid #000;">
+                            <td style="padding: 4px; border-right: 1px solid #000;"><strong>DESTINATARIO:</strong> ${escapeHTML(r.client_name)}</td>
+                            <td style="padding: 4px; width: 30%;"><strong>CUIT:</strong> -</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #000;">
+                            <td style="padding: 4px; border-right: 1px solid #000;"><strong>DIRECCION:</strong> -</td>
+                            <td style="padding: 4px;"><strong>codigo postal:</strong> -</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 4px; border-right: 1px solid #000;"><strong>CIUDAD:</strong> -</td>
+                            <td style="padding: 4px;"><strong>PROVINCIA:</strong> -</td>
+                        </tr>
+                    </table>
+
+                    <table style="width: 100%; border-collapse: collapse; border: 2px solid #000; margin-bottom: 8px; font-size: 11px;">
+                        <thead>
+                            <tr style="background: #f1f5f9; border-bottom: 2px solid #000; text-align: center;">
+                                <th style="border-right: 1px solid #000; padding: 4px; width: 15%;">DETALLE</th>
+                                <th style="border-right: 1px solid #000; padding: 4px; width: 25%;">DESCRIPCION</th>
+                                <th style="border-right: 1px solid #000; padding: 4px; width: 12%;">KG</th>
+                                <th style="border-right: 1px solid #000; padding: 4px; width: 18%;">PRECIO</th>
+                                <th style="padding: 4px; width: 30%;">VALOR DECLARADO</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid #000;">
+                                <td style="border-right: 1px solid #000; padding: 4px; text-align: center;">${escapeHTML(r.payment_type)}</td>
+                                <td style="border-right: 1px solid #000; padding: 4px; text-align: center;">Venta Quesería</td>
+                                <td style="border-right: 1px solid #000; padding: 4px; text-align: right;">${r.quantity_sold.toFixed(2)}</td>
+                                <td style="border-right: 1px solid #000; padding: 4px; text-align: right;">$ ${r.unit_price.toFixed(2)}</td>
+                                <td style="padding: 4px; text-align: right; font-weight: bold;">$ ${r.total_price.toFixed(2)}</td>
+                            </tr>
+                            ${Array(8).fill(0).map(() => `
+                                <tr style="border-bottom: 1px solid #e2e8f0; height: 18px;">
+                                    <td style="border-right: 1px solid #000;"></td>
+                                    <td style="border-right: 1px solid #000;"></td>
+                                    <td style="border-right: 1px solid #000;"></td>
+                                    <td style="border-right: 1px solid #000;"></td>
+                                    <td></td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                        <tfoot>
+                            <tr style="border-top: 2px solid #000; font-weight: bold; background: #f8fafc;">
+                                <td colspan="3" style="border-right: 1px solid #000; padding: 4px;">total</td>
+                                <td style="border-right: 1px solid #000; padding: 4px; text-align: right;">saldo nvo</td>
+                                <td style="padding: 4px; text-align: right; color: #dc2626;">$ ${r.total_price.toFixed(2)} total</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; font-size: 10px;">
+                        <tr>
+                            <td style="border-right: 1px solid #000; padding: 4px; width: 60%; vertical-align: top;">
+                                <strong>OBSERVACIONES:</strong><br>${observacionesTexto}
+                            </td>
+                            <td style="padding: 4px; text-align: center; vertical-align: top;">
+                                <div style="border-bottom: 1px solid #000; padding-bottom: 2px; margin-bottom: 2px;">RECIBE</div>
+                                <div style="border-bottom: 1px solid #000; padding-bottom: 2px; margin-bottom: 2px;">FIRMA</div>
+                                <div>ACLARACION</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            `;
+
+            printArea.innerHTML = `
+                <div style="display: flex; justify-content: space-between; width: 100%; padding: 15px;">
+                    ${ticketTemplate("ORIGINAL")}
+                    ${ticketTemplate("DUPLICADO")}
+                </div>
+            `;
+
+            printArea.classList.remove("hidden");
+            window.print();
+            printArea.classList.add("hidden");
+        }
+
+        // --- FORMULARIOS DE REGISTRO ---
+        function populateVarietySelects() {
+            const s1 = document.getElementById("batchVarietyId");
+            const s2 = document.getElementById("itemVarietySelect");
+            s1.innerHTML = "";
+            s2.innerHTML = "";
+            varieties.forEach(v => {
+                const opt = `<option value="${v.id}">${escapeHTML(v.name)}</option>`;
+                s1.innerHTML += opt;
+                s2.innerHTML += opt;
+            });
+            updateSelectedVarietyPrice();
+        }
+
+        function updateSelectedVarietyPrice() {
+            const selectedId = Number(document.getElementById("itemVarietySelect").value);
+            const selectedVariety = varieties.find(v => v.id === selectedId);
+            const priceInput = document.getElementById("itemPriceKg");
+            if (selectedVariety && typeof selectedVariety.price_per_kg === "number") {
+                priceInput.value = selectedVariety.price_per_kg > 0 ? selectedVariety.price_per_kg : "";
+            } else {
+                priceInput.value = "";
+            }
+        }
+
+        document.getElementById("itemVarietySelect").addEventListener("change", updateSelectedVarietyPrice);
+
+        document.getElementById("createVarietyForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("varName").value.trim();
+            const price_per_kg = parseFloat(document.getElementById("varPriceKg").value) || 0;
+            const description = document.getElementById("varDesc").value.trim();
+
+            const res = await authFetch("/cheeses/varieties/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name,
+                    price_per_kg,
+                    description: description || null
+                })
+            });
+            if (res.ok) {
+                e.target.reset();
+                await loadAllData();
+                alert("Variedad guardada.");
+            }
+        });
+
+        document.getElementById("createBatchForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const variety_id = Number(document.getElementById("batchVarietyId").value);
+            const production_date = document.getElementById("batchProdDate").value;
+            const total_weight_kg = parseFloat(document.getElementById("batchWeight").value);
+            const milk_liters_used = parseFloat(document.getElementById("batchMilk").value);
+            const quantity_units = parseInt(document.getElementById("batchUnits").value, 10);
+
+            const res = await authFetch("/batches/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    variety_id,
+                    total_weight_kg,
+                    milk_liters_used,
+                    quantity_units,
+                    production_date: production_date ? `${production_date}T00:00:00` : null
+                })
+            });
+
+            if (res.ok) {
+                e.target.reset();
+                await loadAllData();
+                alert("Lote ingresado a cava.");
+            } else {
+                const err = await res.json();
+                alert("Error: " + JSON.stringify(err.detail));
+            }
+        });
+
+        // --- CARRITO MULTIPRODUCTO Y EMISIÓN DE RECIBO ---
+        document.getElementById("addReceiptItemBtn").addEventListener("click", () => {
+            const varietyId = Number(document.getElementById("itemVarietySelect").value);
+            const variety = varieties.find(v => v.id === varietyId);
+            const rawQty = parseFloat(document.getElementById("itemQty").value);
+            const unit = document.getElementById("itemUnit").value;
+            const priceKg = parseFloat(document.getElementById("itemPriceKg").value);
+
+            if (!variety || isNaN(rawQty) || rawQty <= 0 || isNaN(priceKg) || priceKg <= 0) {
+                return alert("Completa variedad, cantidad y precio por kg válidos.");
+            }
+
+            const qtyKg = unit === "g" ? rawQty / 1000 : rawQty;
+            const subtotal = qtyKg * priceKg;
+
+            receiptCart.push({
+                varietyId,
+                varietyName: variety.name,
+                qtyKg,
+                priceKg,
+                subtotal
+            });
+
+            document.getElementById("itemQty").value = "";
+            renderReceiptCart();
+        });
+
+        function renderReceiptCart() {
+            const list = document.getElementById("receiptItemsList");
+            list.innerHTML = "";
+            let totalKg = 0;
+            let totalPrice = 0;
+
+            receiptCart.forEach((item, idx) => {
+                totalKg += item.qtyKg;
+                totalPrice += item.subtotal;
+
+                const li = document.createElement("li");
+                li.className = "py-2 flex justify-between items-center";
+                li.innerHTML = `
+                    <span>
+                        <strong>${escapeHTML(item.varietyName)}</strong> — ${item.qtyKg.toFixed(2)} kg ($${item.priceKg}/kg)
+                    </span>
+                    <div class="space-x-3">
+                        <span class="font-semibold text-slate-800">$ ${item.subtotal.toFixed(2)}</span>
+                        <button type="button" class="text-red-500 hover:text-red-700 font-bold" data-idx="${idx}">&times;</button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+
+            list.querySelectorAll("button").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    receiptCart.splice(Number(btn.dataset.idx), 1);
+                    renderReceiptCart();
+                });
+            });
+
+            document.getElementById("totalKgDisplay").textContent = totalKg.toFixed(2);
+            document.getElementById("totalPriceDisplay").textContent = totalPrice.toFixed(2);
+        }
+
+        document.getElementById("createReceiptForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (receiptCart.length === 0) return alert("Agrega al menos un producto al recibo.");
+
+            const client_name = document.getElementById("rcptClient").value.trim();
+            const payment_type = document.getElementById("rcptPayment").value;
+
+            let cheque_number = null;
+            let cheque_bank = null;
+            let cheque_issue_date = null;
+            let cheque_payment_date = null;
+
+            if (payment_type === "cheque") {
+                cheque_number = document.getElementById("chequeNumber").value.trim();
+                cheque_bank = document.getElementById("chequeBank").value.trim();
+                const issueVal = document.getElementById("chequeIssueDate").value;
+                const payVal = document.getElementById("chequePaymentDate").value;
+                cheque_issue_date = issueVal ? `${issueVal}T00:00:00` : null;
+                cheque_payment_date = payVal ? `${payVal}T00:00:00` : null;
+            }
+
+            const totalQuantityKg = receiptCart.reduce((acc, i) => acc + i.qtyKg, 0);
+            const totalReceiptCalculated = receiptCart.reduce((acc, i) => acc + i.subtotal, 0);
+            const sold_material = receiptCart.map(i => `${i.qtyKg.toFixed(2)} kg ${i.varietyName}`).join(", ");
+            const averageUnitPrice = totalQuantityKg > 0 ? (totalReceiptCalculated / totalQuantityKg) : 0;
+
+            for (const item of receiptCart) {
+                const availableKg = batches
+                    .filter(b => b.variety_id === item.varietyId)
+                    .reduce((sum, b) => sum + b.total_weight_kg, 0);
+                if (item.qtyKg > availableKg) {
+                    return alert(`Stock insuficiente de ${item.varietyName}. Disponible: ${availableKg.toFixed(2)} kg.`);
+                }
+            }
+
+            const res = await authFetch("/receipts/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    client_name,
+                    sold_material,
+                    payment_type,
+                    quantity_sold: Number(totalQuantityKg.toFixed(4)),
+                    unit_price: Number(averageUnitPrice.toFixed(4)),
+                    total_price: Number(totalReceiptCalculated.toFixed(2)),
+                    cheque_number,
+                    cheque_bank,
+                    cheque_issue_date,
+                    cheque_payment_date
+                })
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                return alert("Error al emitir recibo: " + JSON.stringify(err.detail));
+            }
+
+            for (const item of receiptCart) {
+                let remainingToDeduct = item.qtyKg;
+                const varBatches = batches
+                    .filter(b => b.variety_id === item.varietyId)
+                    .sort((a, b) => a.id - b.id);
+
+                for (const batch of varBatches) {
+                    if (remainingToDeduct <= 0.0001) break;
+
+                    if (batch.total_weight_kg <= remainingToDeduct + 0.0001) {
+                        remainingToDeduct -= batch.total_weight_kg;
+                        const delRes = await authFetch(`/batches/${batch.id}`, { method: "DELETE" });
+                        if (!delRes.ok) alert(`Advertencia: No se pudo cerrar el lote #${batch.id}.`);
+                    } else {
+                        const updatedWeight = Number((batch.total_weight_kg - remainingToDeduct).toFixed(4));
+                        remainingToDeduct = 0;
+                        const putRes = await authFetch(`/batches/${batch.id}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ total_weight_kg: updatedWeight })
+                        });
+                        if (!putRes.ok) alert(`Advertencia: No se pudo actualizar el peso del lote #${batch.id}.`);
+                    }
+                }
+            }
+
+            receiptCart = [];
+            renderReceiptCart();
+            e.target.reset();
+            document.getElementById("chequeFieldsContainer").classList.add("hidden");
+            await loadAllData();
+            alert("Recibo emitido y stock actualizado correctamente.");
+        });
+
+        // Iniciar aplicación
+        initApp();
     </script>
 </body>
 </html>

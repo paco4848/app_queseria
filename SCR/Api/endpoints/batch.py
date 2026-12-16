@@ -5,7 +5,7 @@ from typing import List
 # Ajusta estas importaciones según la estructura de carpetas de tu proyecto
 from SCR.Db.Session import get_db
 from SCR.Models.batch import Batch  # Tu modelo SQLAlchemy de Lote
-from SCR.Schemas.batch import BatchCreate, BatchResponse  # Tus esquemas Pydantic
+from SCR.Schemas.batch import BatchCreate, BatchResponse, BatchUpdate  # Tus esquemas Pydantic
 from SCR.Api.depends import get_current_user  # La dependencia de seguridad JWT
 
 router = APIRouter(
@@ -41,11 +41,11 @@ def create_batch(
 @router.put("/{batch_id}", response_model=BatchResponse)
 def update_batch(
     batch_id: int, 
-    batch_in: BatchCreate, 
+    batch_in: BatchUpdate, 
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user)  # Protegido por Token Bearer
 ):
-    """Actualiza la información de un lote existente."""
+    """Actualiza la información de un lote existente de forma parcial o total."""
     batch = db.query(Batch).filter(Batch.id == batch_id).first()
     if not batch:
         raise HTTPException(
@@ -53,10 +53,15 @@ def update_batch(
             detail="Lote de producción no encontrado."
         )
     
-    batch.variety_id = batch_in.variety_id
-    batch.total_weight_kg = batch_in.total_weight_kg
-    batch.milk_liters_used = batch_in.milk_liters_used
-    batch.quantity_units = batch_in.quantity_units
+    # Actualizamos únicamente los campos que no vengan vacíos/nulos
+    if batch_in.variety_id is not None:
+        batch.variety_id = batch_in.variety_id
+    if batch_in.total_weight_kg is not None:
+        batch.total_weight_kg = batch_in.total_weight_kg
+    if batch_in.milk_liters_used is not None:
+        batch.milk_liters_used = batch_in.milk_liters_used
+    if batch_in.quantity_units is not None:
+        batch.quantity_units = batch_in.quantity_units
     
     db.commit()
     db.refresh(batch)

@@ -26,3 +26,4 @@ class Batch(Base):
 
     # Relación con la variedad a la que pertenece este lote
     variety = relationship("CheeseVariety", back_populates="batches")
+
